@@ -1,0 +1,812 @@
+{
+  "datasets": [
+    {
+      "name": "ds_kpi",
+      "displayName": "KPIs de cartera",
+      "queryLines": [
+        "WITH ult AS (SELECT max(snapshot_date) AS d FROM portfolio_snapshot),\n",
+        "hoy AS (\n",
+        "  SELECT sum(outstanding_principal) AS saldo,\n",
+        "         sum(outstanding_principal) FILTER (WHERE dpd > 30) AS saldo_mora,\n",
+        "         count(*) FILTER (WHERE dpd > 30) AS prestamos_mora,\n",
+        "         count(*) AS prestamos\n",
+        "  FROM portfolio_snapshot WHERE snapshot_date = (SELECT d FROM ult)\n",
+        "),\n",
+        "antes AS (\n",
+        "  SELECT sum(outstanding_principal) FILTER (WHERE dpd > 30) / sum(outstanding_principal) AS mora\n",
+        "  FROM portfolio_snapshot WHERE snapshot_date = (SELECT date_sub(d, 120) FROM ult)\n",
+        ")\n",
+        "SELECT hoy.saldo, hoy.saldo_mora, hoy.prestamos, hoy.prestamos_mora,\n",
+        "       hoy.saldo_mora / hoy.saldo AS mora_oficial,\n",
+        "       antes.mora AS mora_hace_4_meses\n",
+        "FROM hoy CROSS JOIN antes\n"
+      ]
+    },
+    {
+      "name": "ds_mora",
+      "displayName": "Mora por cierre de mes",
+      "queryLines": [
+        "SELECT snapshot_date AS fecha, policy_version AS politica, collection_channel AS canal, bank AS banco,\n",
+        "       segment AS segmento, activity AS actividad,\n",
+        "       sum(outstanding_principal) AS saldo,\n",
+        "       coalesce(sum(outstanding_principal) FILTER (WHERE dpd > 30), 0) AS saldo_mora\n",
+        "FROM portfolio_snapshot\n",
+        "WHERE snapshot_date = last_day(snapshot_date)\n",
+        "   OR snapshot_date = (SELECT max(snapshot_date) FROM portfolio_snapshot)\n",
+        "GROUP BY ALL\n",
+        "ORDER BY fecha\n"
+      ],
+      "columns": [
+        {
+          "displayName": "Mora",
+          "description": "Mora oficial: saldo +30 días / saldo total",
+          "expression": "SUM(`saldo_mora`) / SUM(`saldo`)"
+        }
+      ]
+    },
+    {
+      "name": "ds_cosechas",
+      "displayName": "Cosechas",
+      "queryLines": [
+        "SELECT cosecha, policy_version AS politica, mob, saldo_mora30, monto_originado\n",
+        "FROM cosechas\n",
+        "WHERE mob BETWEEN 1 AND 12\n",
+        "ORDER BY mob\n"
+      ],
+      "columns": [
+        {
+          "displayName": "Mora 30+ sobre originado",
+          "description": "Saldo +30 días / monto originado",
+          "expression": "SUM(`saldo_mora30`) / SUM(`monto_originado`)"
+        }
+      ]
+    },
+    {
+      "name": "ds_debitos",
+      "displayName": "Débitos rechazados por error del banco",
+      "queryLines": [
+        "SELECT date_trunc('MONTH', fecha) AS mes, banco,\n",
+        "       sum(rechazos_error_banco) AS rechazos_error_banco,\n",
+        "       sum(intentos_rechazados) AS intentos_rechazados,\n",
+        "       sum(pagos_aprobados) AS pagos_aprobados\n",
+        "FROM pagos_diarios\n",
+        "WHERE canal = 'DEBITO_AUTOMATICO' OR rechazos_error_banco > 0\n",
+        "GROUP BY ALL\n",
+        "ORDER BY mes\n"
+      ]
+    },
+    {
+      "name": "ds_cobranza",
+      "displayName": "Priorización de cobranza",
+      "queryLines": [
+        "SELECT prioridad, loan_id, cliente, telefono, dpd, bucket, overdue_amount, prob_pago, recupero_esperado,\n",
+        "       tiene_promesa_abierta, ultima_gestion, collection_channel, bank\n",
+        "FROM priorizacion_cobranza\n",
+        "WHERE prioridad <= 200\n",
+        "ORDER BY prioridad\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "cartera",
+      "displayName": "Cartera y mora",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# AndesCrédito · Cartera y mora\n",
+                "\n",
+                "Mora oficial = saldo de capital con más de 30 días de atraso / saldo de capital total (Metric View `gold.mv_cartera`, dueño: Riesgo)."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-mora",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_kpi",
+                  "fields": [
+                    {
+                      "name": "mora_oficial",
+                      "expression": "`mora_oficial`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "mora_oficial",
+                  "displayName": "Mora oficial (hoy)",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Mora oficial (hoy)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-mora-antes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_kpi",
+                  "fields": [
+                    {
+                      "name": "mora_hace_4_meses",
+                      "expression": "`mora_hace_4_meses`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "mora_hace_4_meses",
+                  "displayName": "Mora hace 4 meses",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Mora hace 4 meses"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-saldo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_kpi",
+                  "fields": [
+                    {
+                      "name": "saldo",
+                      "expression": "`saldo`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "saldo",
+                  "displayName": "Saldo de capital",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "ARS",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Saldo de capital"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-saldo-mora",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_kpi",
+                  "fields": [
+                    {
+                      "name": "saldo_mora",
+                      "expression": "`saldo_mora`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "saldo_mora",
+                  "displayName": "Saldo en mora",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "ARS",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Saldo en mora"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "sec-porque",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## ¿Por qué subió la mora?"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "mora-politica",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mora",
+                  "fields": [
+                    {
+                      "name": "fecha",
+                      "expression": "`fecha`"
+                    },
+                    {
+                      "name": "measure(Mora)",
+                      "expression": "MEASURE(`Mora`)"
+                    },
+                    {
+                      "name": "politica",
+                      "expression": "`politica`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "fecha",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "fecha"
+                },
+                "y": {
+                  "fieldName": "measure(Mora)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Mora",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "politica",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "politica"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Mora por política de originación"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "mora-actividad",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mora",
+                  "fields": [
+                    {
+                      "name": "fecha",
+                      "expression": "`fecha`"
+                    },
+                    {
+                      "name": "measure(Mora)",
+                      "expression": "MEASURE(`Mora`)"
+                    },
+                    {
+                      "name": "actividad",
+                      "expression": "`actividad`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "fecha",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "fecha"
+                },
+                "y": {
+                  "fieldName": "measure(Mora)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Mora",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "actividad",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "actividad"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Mora por actividad"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 6,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cosechas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_cosechas",
+                  "fields": [
+                    {
+                      "name": "mob",
+                      "expression": "`mob`"
+                    },
+                    {
+                      "name": "measure(Mora 30+ sobre originado)",
+                      "expression": "MEASURE(`Mora 30+ sobre originado`)"
+                    },
+                    {
+                      "name": "politica",
+                      "expression": "`politica`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "mob",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "mob"
+                },
+                "y": {
+                  "fieldName": "measure(Mora 30+ sobre originado)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Mora 30+ sobre originado",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "politica",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "politica"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Cosechas: mora 30+ sobre originado por meses en libros"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "debitos-banco",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_debitos",
+                  "fields": [
+                    {
+                      "name": "mes",
+                      "expression": "`mes`"
+                    },
+                    {
+                      "name": "sum(rechazos_error_banco)",
+                      "expression": "SUM(`rechazos_error_banco`)"
+                    },
+                    {
+                      "name": "banco",
+                      "expression": "`banco`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "mes",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Mes"
+                },
+                "y": {
+                  "fieldName": "sum(rechazos_error_banco)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Débitos rechazados por error del banco"
+                },
+                "color": {
+                  "fieldName": "banco",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Banco"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Débitos rechazados por ERROR_ARCHIVO_DEBITO"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 12,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "sec-cobranza",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Cobranza de hoy: a quién llamar primero"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "tabla-cobranza",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_cobranza",
+                  "fields": [
+                    {
+                      "name": "prioridad",
+                      "expression": "`prioridad`"
+                    },
+                    {
+                      "name": "loan_id",
+                      "expression": "`loan_id`"
+                    },
+                    {
+                      "name": "cliente",
+                      "expression": "`cliente`"
+                    },
+                    {
+                      "name": "telefono",
+                      "expression": "`telefono`"
+                    },
+                    {
+                      "name": "dpd",
+                      "expression": "`dpd`"
+                    },
+                    {
+                      "name": "bucket",
+                      "expression": "`bucket`"
+                    },
+                    {
+                      "name": "overdue_amount",
+                      "expression": "`overdue_amount`"
+                    },
+                    {
+                      "name": "prob_pago",
+                      "expression": "`prob_pago`"
+                    },
+                    {
+                      "name": "recupero_esperado",
+                      "expression": "`recupero_esperado`"
+                    },
+                    {
+                      "name": "tiene_promesa_abierta",
+                      "expression": "`tiene_promesa_abierta`"
+                    },
+                    {
+                      "name": "ultima_gestion",
+                      "expression": "`ultima_gestion`"
+                    },
+                    {
+                      "name": "bank",
+                      "expression": "`bank`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "prioridad",
+                    "displayName": "#"
+                  },
+                  {
+                    "fieldName": "loan_id",
+                    "displayName": "Préstamo"
+                  },
+                  {
+                    "fieldName": "cliente",
+                    "displayName": "Cliente"
+                  },
+                  {
+                    "fieldName": "telefono",
+                    "displayName": "Teléfono"
+                  },
+                  {
+                    "fieldName": "dpd",
+                    "displayName": "Días de atraso"
+                  },
+                  {
+                    "fieldName": "bucket",
+                    "displayName": "Bucket"
+                  },
+                  {
+                    "fieldName": "overdue_amount",
+                    "displayName": "Vencido",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "ARS",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "prob_pago",
+                    "displayName": "Prob. de pago",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "recupero_esperado",
+                    "displayName": "Recupero esperado",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "ARS",
+                      "abbreviation": "compact",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "tiene_promesa_abierta",
+                    "displayName": "Promesa vigente"
+                  },
+                  {
+                    "fieldName": "ultima_gestion",
+                    "displayName": "Última gestión"
+                  },
+                  {
+                    "fieldName": "bank",
+                    "displayName": "Banco"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top 200 por recupero esperado"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 12,
+            "height": 8
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#FCFCFC",
+        "dark": "#1F272D"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#11171C",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#0072B2",
+        "#E69F00",
+        "#009E73",
+        "#CC79A7",
+        "#D55E00",
+        "#56B4E9",
+        "#F0E442"
+      ],
+      "widgetHeaderAlignment": "LEFT"
+    }
+  }
+}

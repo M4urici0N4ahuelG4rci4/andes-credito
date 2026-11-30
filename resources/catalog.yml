@@ -1,0 +1,32 @@
+# Esquemas y volume. El catálogo se crea una vez a mano (lo hace scripts/plataforma/databricks_azure.py setup),
+# porque en Azure necesita una managed location.
+resources:
+  schemas:
+    raw:
+      catalog_name: ${var.catalog}
+      name: raw
+      comment: Zona de aterrizaje (archivos de los extractores y de terceros)
+    bronze:
+      catalog_name: ${var.catalog}
+      name: bronze
+      comment: Datos crudos tal como llegan, con metadatos de ingesta
+    silver:
+      catalog_name: ${var.catalog}
+      name: silver
+      comment: Entidades limpias, deduplicadas e idempotentes (contiene PII enmascarada)
+    gold:
+      catalog_name: ${var.catalog}
+      name: gold
+      comment: Snapshot de cartera, métricas y vistas de consumo
+    ops:
+      catalog_name: ${var.catalog}
+      name: ops
+      comment: Operación de la plataforma (calidad, tickets, funciones DataOps)
+
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.raw.name}
+      name: landing
+      volume_type: MANAGED
+      comment: core/, payments/, collections/, bureau/, ops/tickets/ y _state/ (watermarks)

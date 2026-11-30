@@ -1,0 +1,25 @@
+{
+ "agente": "AndesCrédito · Riesgo",
+ "fecha": "2026-11-28T21:19:14.080685+00:00",
+ "respuestas": [
+  {
+   "pregunta": "¿Cuál es la mora?",
+   "texto": [
+    "Quieres conocer el porcentaje promedio de préstamos que están en mora según el último día disponible en los datos.",
+    "El porcentaje de mora es **5.82%** según el último corte de fecha, que corresponde al **28 de noviembre de 2026**. Este valor representa la proporción de créditos en mora en el portafolio en esa fecha."
+   ],
+   "sql": "SELECT DATE_TRUNC('DAY', MAX(`snapshot_date`)) AS fecha_corte, AVG(CASE WHEN `en_mora` THEN 1 ELSE 0 END) AS pct_mora FROM `andes_credito_dev`.`gold`.`portfolio_snapshot` WHERE `en_mora` IS NOT NULL;",
+   "columnas": [
+    "fecha_corte",
+    "pct_mora"
+   ],
+   "filas": [
+    [
+     "2026-11-28T00:00:00.000Z",
+     "0.058189870375044486"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  }
+ ]
+}

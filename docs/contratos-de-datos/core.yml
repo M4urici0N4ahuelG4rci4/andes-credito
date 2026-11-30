@@ -1,0 +1,55 @@
+fuente: Core de préstamos (Postgres en Neon, esquema core)
+dueño: "Equipo Core (Tecnología) — contacto técnico; dueño funcional: Operaciones"
+consumidor: Plataforma de datos (job extract_core → landing/core → bronze.core_*)
+frecuencia: incremental cada hora (updated_at > watermark - 10 min)
+sla:
+  frescura_horas: 2
+  completitud: conteos de silver = archivo de control del core (tolerancia 0,1 %)
+entrega: JSONL en /Volumes/<catalogo>/raw/landing/core/<tabla>/, con _op (UPSERT | DELETE) y _extracted_at
+reglas:
+  - Los montos viajan como STRING decimal ("1234.50"), nunca como número flotante.
+  - Los borrados físicos se informan por el outbox core.deleted_records (trigger AFTER DELETE).
+  - Cada extracción deja un archivo de control con count y sum por tabla (core/_control/).
+tablas:
+  clients:
+    clave: client_id
+    pii: [dni, full_name, email, phone]
+    columnas:
+      client_id: BIGINT
+      dni: STRING (7-9 dígitos, sin puntos)
+      full_name: STRING
+      email: STRING
+      phone: STRING
+      birth_date: DATE
+      province: STRING
+      segment: "STRING: MONOTRIBUTISTA | EMPRENDEDOR | PYME"
+      activity: "STRING: GASTRONOMIA | COMERCIO | SERVICIOS | OFICIOS | TRANSPORTE | TEXTIL"
+      created_at: TIMESTAMP (UTC)
+      updated_at: TIMESTAMP (UTC)
+  applications:
+    clave: application_id
+    columnas:
+      requested_amount: DECIMAL(18,2) entre 100.000 y 1.500.000
+      term_months: "INT: 6 | 9 | 12 | 18"
+      origin_channel: "APP | REFERIDO | PARTNER"
+      policy_version: "v1 (hasta 2026-05) | v2 (desde 2026-06)"
+      bureau_score: INT 300-900 (score del buró al momento de originar)
+      decision: "APROBADA | RECHAZADA"
+  loans:
+    clave: loan_id
+    columnas:
+      principal: DECIMAL(18,2)
+      annual_rate: DECIMAL(7,4) (TNA)
+      disbursed_at: DATE
+      status: "ACTIVO | CANCELADO | ANULADO (los anulados se borran físicamente)"
+      collection_channel: "DEBITO_AUTOMATICO | TRANSFERENCIA"
+      bank: STRING
+  installments:
+    clave: installment_id
+    columnas:
+      due_date: DATE
+      principal_amount: DECIMAL(18,2)
+      interest_amount: DECIMAL(18,2)
+      total_amount: "DECIMAL(18,2) = principal_amount + interest_amount"
+      paid_amount: DECIMAL(18,2) (estado del core; la verdad de pagos son los eventos del procesador)
+      status: "PENDIENTE | PAGADA"

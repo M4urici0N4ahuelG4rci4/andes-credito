@@ -1,0 +1,182 @@
+name: plataforma
+# Levanta o borra TODA la plataforma de AndesCrédito con un botón (Actions → plataforma → Run workflow):
+#   up        Neon (core) → Azure con Terraform (Event Hubs, Container Apps, Key Vault, storage, Databricks) → bundle →
+#             carga completa → empresa en vivo → corrida horaria → Genie (deploy + evaluación) → capturas
+#   capturas  vuelve a desplegar Genie y saca las capturas (con la plataforma ya levantada y los datos cargados)
+#   down      borra todo: catálogo y credenciales de Unity Catalog, usuario de capturas, terraform destroy, Neon
+# También se dispara al cambiar infra/estado.yml (GitOps: el archivo dice cómo tiene que estar la plataforma).
+# Sin contraseñas: Azure por OIDC (infra/azure/bootstrap_github_oidc.sh) y Databricks con la misma identidad.
+on:
+  workflow_dispatch:
+    inputs:
+      accion:
+        description: "Qué hacer"
+        type: choice
+        options: [up, capturas, portal, diagnostico, down]
+        default: up
+  push:
+    paths: [infra/estado.yml]
+
+permissions:
+  id-token: write   # token OIDC para Azure
+  contents: write   # commitear las capturas de vuelta al repo
+
+concurrency: plataforma
+
+jobs:
+  plataforma:
+    runs-on: ubuntu-latest
+    environment: azure
+    timeout-minutes: 240
+    env:
+      # IDs de la identidad OIDC (no son secretos: sin el token que GitHub emite para este repo no sirven).
+      # Se configuran como variables del environment `azure` (ver docs/plataforma.md).
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      AZURE_DOMAIN: ${{ vars.AZURE_DOMAIN }}
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY || secrets.NEON }}
+      BUDGET_EMAIL: ${{ vars.BUDGET_EMAIL }}
+      NOTIFICATION_EMAIL: ${{ vars.BUDGET_EMAIL }}
+      DATABRICKS_AUTH_TYPE: azure-cli
+      CATALOG: andes_credito_dev
+      RG: rg-andescredito
+      PYTHONPATH: src:.
+      SIM_NOW: "2026-11-28T18:34:22"   # fecha de corte fija → mismos datos en cada up
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Qué hacer
+        id: q
+        run: |
+          A="${{ github.event.inputs.accion }}"
+          [ -z "$A" ] && A=$(sed -n 's/^accion: *//p' infra/estado.yml | tr -d '"[:space:]')
+          echo "accion=$A" >> "$GITHUB_OUTPUT"; echo "Acción: $A"
+          for v in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID NEON_API_KEY; do
+            if [ -z "${!v}" ]; then
+              echo "::warning::Falta $v: la plataforma no está configurada todavía (ver docs/plataforma.md)"
+              echo "accion=none" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          done
+
+      - uses: astral-sh/setup-uv@v5
+        if: steps.q.outputs.accion != 'none'
+      - uses: actions/setup-node@v4
+        if: steps.q.outputs.accion != 'none'
+        with: { node-version: "20" }
+      - uses: databricks/setup-cli@main
+        if: steps.q.outputs.accion != 'none'
+      - uses: hashicorp/setup-terraform@v3
+        if: steps.q.outputs.accion != 'none'
+        with: { terraform_version: "1.9.8", terraform_wrapper: false }
+      - name: Dependencias
+        if: steps.q.outputs.accion != 'none'
+        run: |
+          uv venv -p 3.12 && uv pip install -e '.[generators,api]'
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          npm install --no-save && npx playwright install --with-deps chromium
+
+      - uses: azure/login@v2
+        if: steps.q.outputs.accion != 'none'
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      # ------------------------------------------------------------------ UP
+      - name: "1. Neon: proyecto del core"
+        if: steps.q.outputs.accion == 'up' || steps.q.outputs.accion == 'capturas' || steps.q.outputs.accion == 'diagnostico' || steps.q.outputs.accion == 'portal'
+        run: python infra/neon/neon.py up
+
+      - name: "2. Core: 16 meses de historia (escenario revelado, determinístico)"
+        if: steps.q.outputs.accion == 'up'
+        run: python -m generators.seed --reset --escenario revelado --now "$SIM_NOW"
+
+      - name: "3. Azure: infraestructura con Terraform (infra/terraform)"
+        if: steps.q.outputs.accion == 'up' || steps.q.outputs.accion == 'capturas' || steps.q.outputs.accion == 'diagnostico' || steps.q.outputs.accion == 'portal'
+        run: |
+          set -o pipefail
+          bash infra/terraform/tf.sh apply 2>&1 | tee /tmp/tf-apply.log
+          terraform -chdir=infra/terraform state list >> /tmp/tf-apply.log 2>/dev/null || true
+
+      - name: "4. API de la empresa (Container Apps): esperar a que responda"
+        if: steps.q.outputs.accion == 'up'
+        run: |
+          for i in $(seq 1 30); do curl -sf "$API_URL/health" && exit 0; sleep 20; done
+          echo "::error::La API no respondió en $API_URL/health"; exit 1
+
+      - name: "5. Databricks: warehouse, storage, catálogo, secretos, grupos, usuario de capturas"
+        if: steps.q.outputs.accion == 'up' || steps.q.outputs.accion == 'capturas' || steps.q.outputs.accion == 'diagnostico' || steps.q.outputs.accion == 'portal'
+        run: python scripts/plataforma/databricks_azure.py setup
+
+      - name: "6. Bundle: pipeline, jobs, dashboard, alertas"
+        if: steps.q.outputs.accion == 'up'
+        run: |
+          databricks bundle deploy -t dev --var payments_eventhubs_enabled=true --var eventhubs_namespace=$EVENTHUBS_NAMESPACE
+          python scripts/upload_landing.py --catalog $CATALOG payments
+
+      - name: "7. Carga completa (bootstrap)"
+        if: steps.q.outputs.accion == 'up'
+        run: databricks bundle run andes_credito_bootstrap -t dev --var payments_eventhubs_enabled=true --var eventhubs_namespace=$EVENTHUBS_NAMESPACE
+
+      - name: "8. La empresa en vivo: webhooks → API → Event Hubs, y corrida horaria"
+        if: steps.q.outputs.accion == 'up'
+        run: |
+          export WEBHOOK_SECRET=$(az keyvault secret show --vault-name $KEY_VAULT -n webhook-secret --query value -o tsv)
+          echo "::add-mask::$WEBHOOK_SECRET"
+          for i in 1 2 3; do python -m generators.live --once --sink webhook; sleep 30; done
+          databricks bundle run andes_credito_hourly -t dev --var payments_eventhubs_enabled=true --var eventhubs_namespace=$EVENTHUBS_NAMESPACE
+
+      - name: "9. Genie: agentes como código + evaluación + preguntas ambiguas"
+        if: steps.q.outputs.accion == 'up' || steps.q.outputs.accion == 'capturas'
+        env:
+          GENIE_OUT: docs/casos/genie_respuestas/azure
+        run: |
+          python scripts/deploy_genie.py --catalog $CATALOG --warehouse-id $DATABRICKS_WAREHOUSE_ID
+          python scripts/genie_eval.py --catalog $CATALOG --warehouse-id $DATABRICKS_WAREHOUSE_ID || echo "::warning::evaluación de Genie con errores"
+          python scripts/genie_ask.py --catalog $CATALOG --agent riesgo --json \
+            "¿Cuál es la mora?" "¿Por qué subió la mora en los últimos cuatro meses?" "¿Subieron las tasas de los préstamos nuevos?" \
+            "¿Los clientes nuevos son peores?" "¿Nos conviene aprobar clientes con score bajo?" "¿Cuánto vamos a perder?" \
+            "¿La mora sube por la inflación?" "¿Cuál es la mora de cobranzas?" || true
+          python scripts/genie_ask.py --catalog $CATALOG --agent cobranzas --json \
+            "¿El banco nos está fallando con los débitos?" "¿Las promesas de pago hacen que los clientes paguen?" \
+            "¿La lista de cobranza funciona?" "¿A qué 10 clientes llamo primero hoy?" || true
+          python scripts/genie_ask.py --catalog $CATALOG --agent dataops --json \
+            "¿Qué falló en las últimas 24 horas?" "¿Qué tablas no se actualizaron hoy?" "¿Cómo dio la conciliación entre el core y el lakehouse?" || true
+
+      - name: "10. Capturas (interfaz web + API + recursos de Azure)"
+        if: steps.q.outputs.accion == 'up' || steps.q.outputs.accion == 'capturas' || steps.q.outputs.accion == 'portal'
+        run: |
+          [ -n "${CAP_PASS:-}" ] || python scripts/plataforma/databricks_azure.py demo-user || true
+          [ "${{ steps.q.outputs.accion }}" = "portal" ] && export CAPTURAS_SOLO=portal
+          python scripts/plataforma/capturas.py
+
+      - name: "Diagnóstico: errores reales del job y del pipeline en Databricks"
+        if: (failure() && steps.q.outputs.accion == 'up') || steps.q.outputs.accion == 'diagnostico'
+        run: python scripts/plataforma/diagnostico.py || true
+
+      - name: Guardar capturas y respuestas en el repo
+        if: always() && (steps.q.outputs.accion == 'up' || steps.q.outputs.accion == 'capturas' || steps.q.outputs.accion == 'portal')
+        run: |
+          git config user.name "andes-credito-bot"; git config user.email "actions@users.noreply.github.com"
+          git add docs/capturas/azure docs/casos/genie_respuestas/azure 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Capturas y respuestas de Genie desde Azure (${{ github.run_id }})"
+          for i in 1 2 3; do git pull --rebase origin "${{ github.ref_name }}" && git push origin "HEAD:${{ github.ref_name }}" && break; sleep 5; done
+
+      # ------------------------------------------------------------------ DOWN
+      - name: "Down: Unity Catalog (catálogo, external location, credencial) y usuario de capturas"
+        if: steps.q.outputs.accion == 'down'
+        run: |
+          if az databricks workspace show -g $RG -n dbw-andescredito -o none 2>/dev/null; then
+            export DATABRICKS_HOST="https://$(az databricks workspace show -g $RG -n dbw-andescredito --query workspaceUrl -o tsv)"
+          fi
+          python scripts/plataforma/databricks_azure.py teardown
+
+      - name: "Down: terraform destroy (todo Azure) y storage del estado"
+        if: steps.q.outputs.accion == 'down'
+        run: bash infra/terraform/tf.sh destroy
+
+      - name: "Down: Neon"
+        if: steps.q.outputs.accion == 'down'
+        run: python infra/neon/neon.py down

@@ -1,0 +1,95 @@
+{
+ "agente": "AndesCrédito · DataOps",
+ "fecha": "2026-11-28T21:26:44.785817+00:00",
+ "respuestas": [
+  {
+   "pregunta": "¿Qué falló en las últimas 24 horas?",
+   "texto": [
+    "Quieres ver todos los controles de calidad que fallaron y los tickets abiertos que no están resueltos en las últimas 24 horas.",
+    "No se registraron controles fallidos ni tickets abiertos en las últimas 24 horas. Esto indica que no hubo incidentes reportados ni fallas detectadas en la plataforma durante ese período."
+   ],
+   "sql": "SELECT run_id, run_ts, check_name, target, status, observed, expected, details, 'control_fallido' AS tipo FROM andes_credito_dev.ops.data_quality_results WHERE status = 'FAIL' AND run_ts BETWEEN date_sub(current_timestamp(), 1) AND current_timestamp() UNION ALL SELECT ticket_id AS run_id, event_ts AS run_ts, title AS check_name, area AS target, status, description AS observed, related_incident AS expected, resolution AS details, 'ticket_abierto' AS tipo FROM andes_credito_dev.ops.tickets WHERE status <> 'RESUELTO' AND event_ts BETWEEN date_sub(current_timestamp(), 1) AND current_timestamp()",
+   "columnas": [
+    "run_id",
+    "run_ts",
+    "check_name",
+    "target",
+    "status",
+    "observed",
+    "expected",
+    "details",
+    "tipo"
+   ],
+   "filas": [],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿Qué tablas no se actualizaron hoy?",
+   "texto": [
+    "Quieres saber qué tablas no se actualizaron correctamente hoy, mostrando los resultados de controles de frescura que fallaron.",
+    "Hoy, **no hubo tablas que no se actualizaron** según los controles de frescura. Todas las tablas pasaron los chequeos de actualización para la fecha de hoy."
+   ],
+   "sql": "SELECT `target`, `status`, `run_ts`, `check_name`, `details` FROM `andes_credito_dev`.`ops`.`data_quality_results` WHERE (`check_name` LIKE '%frescura%' OR `check_name` LIKE '%freshness%') AND `status` <> 'OK' AND DATE(`run_ts`) = CURRENT_DATE()",
+   "columnas": [
+    "target",
+    "status",
+    "run_ts",
+    "check_name",
+    "details"
+   ],
+   "filas": [],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿Cómo dio la conciliación entre el core y el lakehouse?",
+   "texto": [
+    "Quieres ver cómo fue la conciliación entre el core y el lakehouse, mostrando las diferencias en filas y sumas para cada tabla, ordenadas desde la conciliación más reciente.",
+    "La conciliación entre el core y el lakehouse muestra que las filas y los montos coinciden en todas las tablas relevantes. Ejemplos incluyen:\n- **installments_paid_vs_payments**: suma core y silver iguales (13,742,271,278.47)\n- **installments**: 505,527 filas y suma 28,354,479,516.79 en ambos sistemas\n- **loans**: 45,546 filas y suma 19,245,187,000.00 en ambos sistemas\n- **clients**: 47,340 filas en ambos, sin suma disponible.\nNo se detectan diferencias en los datos conciliados al momento del último control."
+   ],
+   "sql": "SELECT tabla, core_filas, silver_filas, core_suma, silver_suma, extracted_at FROM andes_credito_dev.ops.conciliacion_core ORDER BY extracted_at DESC",
+   "columnas": [
+    "tabla",
+    "core_filas",
+    "silver_filas",
+    "core_suma",
+    "silver_suma",
+    "extracted_at"
+   ],
+   "filas": [
+    [
+     "installments_paid_vs_payments",
+     null,
+     null,
+     "13742271278.47",
+     "13742271278.47",
+     "2026-11-28T21:20:26.530Z"
+    ],
+    [
+     "installments",
+     "505527",
+     "505527",
+     "28354479516.79",
+     "28354479516.79",
+     "2026-11-28T21:20:26.530Z"
+    ],
+    [
+     "loans",
+     "45546",
+     "45546",
+     "19245187000.00",
+     "19245187000.00",
+     "2026-11-28T21:20:26.530Z"
+    ],
+    [
+     "clients",
+     "47340",
+     "47340",
+     null,
+     null,
+     "2026-11-28T21:20:26.530Z"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  }
+ ]
+}

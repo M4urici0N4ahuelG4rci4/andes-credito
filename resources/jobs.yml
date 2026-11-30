@@ -1,0 +1,167 @@
+resources:
+  jobs:
+    # ------------------------------------------------------------------
+    # Corrida horaria: extraer → pipeline → buró → snapshot → calidad
+    # ------------------------------------------------------------------
+    andes_credito_hourly:
+      name: andes_credito_hourly
+      description: Ingesta incremental, pipeline medallion, snapshot de cartera y controles de calidad.
+      max_concurrent_runs: 1
+      timeout_seconds: 5400
+      schedule:
+        quartz_cron_expression: "0 7 * * * ?"
+        timezone_id: America/Argentina/Buenos_Aires
+        pause_status: ${var.schedule_status}
+      email_notifications:
+        on_failure: [ "${var.notification_email}" ]
+      tags:
+        proyecto: andes-credito
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ../dist/*.whl
+      tasks:
+        - task_key: extract_core
+          environment_key: default
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          spark_python_task:
+            python_file: ../src/jobs/extract_core.py
+            parameters: [ "--landing-root", "/Volumes/${var.catalog}/raw/landing", "--secret-scope", "${var.secret_scope}" ]
+
+        - task_key: extract_collections
+          environment_key: default
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          spark_python_task:
+            python_file: ../src/jobs/extract_collections.py
+            parameters: [ "--landing-root", "/Volumes/${var.catalog}/raw/landing", "--secret-scope", "${var.secret_scope}" ]
+
+        - task_key: extract_public_data
+          environment_key: default
+          max_retries: 2
+          min_retry_interval_millis: 120000
+          spark_python_task:
+            python_file: ../src/jobs/extract_public_data.py
+            parameters: [ "--landing-root", "/Volumes/${var.catalog}/raw/landing" ]
+
+        - task_key: pipeline
+          depends_on:
+            - task_key: extract_core
+            - task_key: extract_collections
+            - task_key: extract_public_data
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.andes_credito_pipeline.id}
+
+        - task_key: extract_bureau
+          depends_on: [ { task_key: pipeline } ]
+          environment_key: default
+          # SIN reintentos automáticos: cada intento cuesta plata (incidente #4)
+          max_retries: 0
+          spark_python_task:
+            python_file: ../src/jobs/extract_bureau.py
+            parameters: [ "--catalog", "${var.catalog}", "--landing-root", "/Volumes/${var.catalog}/raw/landing",
+                          "--secret-scope", "${var.secret_scope}", "--max-queries", "2000", "--max-cost", "800000" ]
+
+        - task_key: snapshot
+          depends_on: [ { task_key: pipeline } ]
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/jobs/snapshot.py
+            parameters: [ "--catalog", "${var.catalog}", "--lookback-days", "7", "--base-dir", "${workspace.file_path}/src" ]
+
+        - task_key: quality_checks
+          depends_on: [ { task_key: snapshot } ]
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/jobs/quality_checks.py
+            parameters: [ "--catalog", "${var.catalog}",
+                          "--pipeline-id", "${resources.pipelines.andes_credito_pipeline.id}",
+                          "--bureau-daily-budget", "${var.bureau_daily_budget}" ]
+
+    # ------------------------------------------------------------------
+    # Bootstrap: correr una vez por entorno (y después de cambios de DDL)
+    # ------------------------------------------------------------------
+    andes_credito_bootstrap:
+      name: andes_credito_bootstrap
+      description: Crea funciones y tablas, primera carga completa, backfill del snapshot, vistas, Metric View y permisos.
+      max_concurrent_runs: 1
+      parameters:
+        - name: backfill_start
+          default: "2025-08-01"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ../dist/*.whl
+      tasks:
+        - task_key: ddl
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/jobs/run_sql.py
+            parameters: [ "--catalog", "${var.catalog}", "--base-dir", "${workspace.file_path}/src",
+                          "--files", "sql/setup/00_ddl.sql", "sql/ops/functions.sql" ]
+        - task_key: extract_core_full
+          depends_on: [ { task_key: ddl } ]
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/jobs/extract_core.py
+            parameters: [ "--landing-root", "/Volumes/${var.catalog}/raw/landing", "--secret-scope", "${var.secret_scope}", "--full" ]
+        - task_key: extract_collections
+          depends_on: [ { task_key: ddl } ]
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/jobs/extract_collections.py
+            parameters: [ "--landing-root", "/Volumes/${var.catalog}/raw/landing", "--secret-scope", "${var.secret_scope}" ]
+        - task_key: extract_public_data
+          depends_on: [ { task_key: ddl } ]
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/jobs/extract_public_data.py
+            parameters: [ "--landing-root", "/Volumes/${var.catalog}/raw/landing" ]
+        - task_key: pipeline
+          depends_on: [ { task_key: extract_core_full }, { task_key: extract_collections }, { task_key: extract_public_data } ]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.andes_credito_pipeline.id}
+        - task_key: snapshot_backfill
+          depends_on: [ { task_key: pipeline } ]
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/jobs/snapshot.py
+            parameters: [ "--catalog", "${var.catalog}", "--start-date", "{{job.parameters.backfill_start}}", "--base-dir", "${workspace.file_path}/src" ]
+        - task_key: gold_views_and_grants
+          depends_on: [ { task_key: snapshot_backfill } ]
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/jobs/run_sql.py
+            parameters: [ "--catalog", "${var.catalog}", "--base-dir", "${workspace.file_path}/src",
+                          "--files", "sql/gold/views.sql", "sql/gold/casos.sql", "sql/governance/grants.sql",
+                          "--best-effort", "sql/governance/grants.sql" ]
+
+    # ------------------------------------------------------------------
+    # Reproceso manual de un rango del snapshot (postmortems #2 y #5)
+    # ------------------------------------------------------------------
+    andes_credito_reprocess_snapshot:
+      name: andes_credito_reprocess_snapshot
+      description: Recalcula gold.portfolio_snapshot para un rango de fechas (idempotente).
+      parameters:
+        - name: start_date
+          default: ""
+        - name: end_date
+          default: ""
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ../dist/*.whl
+      tasks:
+        - task_key: snapshot
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/jobs/snapshot.py
+            parameters: [ "--catalog", "${var.catalog}", "--start-date", "{{job.parameters.start_date}}",
+                          "--end-date", "{{job.parameters.end_date}}", "--base-dir", "${workspace.file_path}/src" ]

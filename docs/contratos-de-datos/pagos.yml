@@ -1,0 +1,27 @@
+fuente: Procesador de pagos (webhooks firmados con HMAC → API → Azure Event Hubs "pagos")
+dueño: "Tesorería (proveedor externo: procesador de pagos)"
+consumidor: Pipeline andes_credito_pipeline (append flow payments_eventhubs) → bronze.payment_events
+frecuencia: streaming (el pipeline consume lo disponible en cada corrida horaria)
+sla:
+  frescura_horas: 2
+  retencion_event_hubs: 1 día (Basic) — el pipeline debe correr al menos 1 vez por día
+garantias_del_proveedor:
+  - "Entrega AL MENOS UNA VEZ: el mismo evento (mismo event_id) puede llegar repetido."
+  - Sin orden garantizado; los reversos pueden llegar días después del pago.
+  - Histórico inicial entregado como export de archivos (landing/payments/backfill).
+clave_de_idempotencia: payment_id (un pago) y event_id (una entrega de un evento)
+esquema:
+  event_id: STRING
+  payment_id: STRING (los intentos de débito rechazados tienen sufijo "A")
+  event_type: "payment.approved | payment.rejected | payment.reversed"
+  loan_id: BIGINT
+  installment_id: BIGINT
+  client_id: BIGINT
+  amount: DECIMAL(18,2) — viaja como STRING
+  currency: "ARS"
+  channel: "DEBITO_AUTOMATICO | TRANSFERENCIA"
+  bank: STRING
+  reason: STRING (motivo de rechazo o de reverso)
+  event_ts: TIMESTAMP (UTC) — cuándo ocurrió
+  sent_at: TIMESTAMP (UTC) — cuándo lo envió el procesador
+  received_at: TIMESTAMP (UTC) — cuándo lo recibió nuestra API

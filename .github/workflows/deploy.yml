@@ -1,0 +1,44 @@
+name: deploy
+# dev: automático al mergear a main. prod: manual, con aprobación (environment "prod" con reviewers).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Entorno"
+        type: choice
+        options: [dev, prod]
+        default: prod
+
+concurrency: deploy-${{ github.event.inputs.target || 'dev' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.target || 'dev' }}
+    env:
+      TARGET: ${{ github.event.inputs.target || 'dev' }}
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      BUNDLE_VAR_warehouse_id: ${{ vars.DATABRICKS_WAREHOUSE_ID }}
+      BUNDLE_VAR_eventhubs_namespace: ${{ vars.EVENTHUBS_NAMESPACE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: databricks/setup-cli@main
+      - run: uv venv -p 3.12 && uv pip install -e '.[generators]'
+      - name: Validar
+        run: databricks bundle validate -t $TARGET
+      - name: Deploy del bundle (pipeline, jobs, dashboard, alertas)
+        run: databricks bundle deploy -t $TARGET
+      - name: Vistas, Metric View y funciones (idempotente)
+        run: |
+          databricks bundle run andes_credito_bootstrap -t $TARGET --only ddl,gold_views_and_grants \
+            || echo "::warning::bootstrap parcial falló (¿primera vez? corré el bootstrap completo)"
+      - name: Genie Agents como código
+        run: .venv/bin/python scripts/deploy_genie.py --catalog andes_credito_$TARGET --warehouse-id ${{ vars.DATABRICKS_WAREHOUSE_ID }}
+      - name: Evaluación de Genie (bloquea prod si alguna respuesta es incorrecta)
+        if: env.TARGET == 'prod'
+        run: .venv/bin/python scripts/genie_eval.py --catalog andes_credito_$TARGET --warehouse-id ${{ vars.DATABRICKS_WAREHOUSE_ID }}

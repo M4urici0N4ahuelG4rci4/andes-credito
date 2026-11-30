@@ -1,0 +1,13 @@
+{
+  "sha256": "5cb5879460d44cd2a7473dbc8d8e741df9b4f15ea55d6f4b3b77ae035886d93a",
+  "creado": "2026-11-28T18:33:20.979516+00:00",
+  "como_verificar": "python -m generators.escenario revelar  (recalcula el hash del archivo secreto)",
+  "catalogo_de_causas_posibles": {
+    "politica_laxa": "Se baja el score mínimo de aprobación y se sube el monto máximo (policy_version = 'v2')",
+    "falla_debito_banco": "El débito automático de un banco empieza a rechazar por ERROR_ARCHIVO_DEBITO",
+    "suba_de_tasa": "Comercial sube la tasa (TNA) de los préstamos nuevos: cuota más alta, más riesgo",
+    "recorte_cobranzas": "Se achica el call center: menos gestiones y menos clientes que se 'curan'",
+    "fraude_partner": "Un partner trae solicitudes fraudulentas que no pagan ni la primera cuota",
+    "mezcla_plazos": "Se empujan préstamos a 18 meses: más exposición y más tiempo para caer en mora"
+  }
+}

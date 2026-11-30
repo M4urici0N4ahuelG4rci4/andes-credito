@@ -1,0 +1,27 @@
+{
+  "modo": "ciego",
+  "semilla": 206103049314995,
+  "eventos": [
+    {
+      "tipo": "recorte_cobranzas",
+      "desde": "2026-02-01",
+      "params": {
+        "mult_cura": 0.35,
+        "dias_entre_gestiones": 15
+      },
+      "hasta": null
+    },
+    {
+      "tipo": "politica_laxa",
+      "desde": "2026-04-01",
+      "params": {
+        "score_minimo": 500,
+        "monto_maximo": 1200000,
+        "mult_riesgo": 1.16
+      },
+      "hasta": null
+    }
+  ],
+  "sal": "7eea2da9fd3ead9df63b5f15fad54c8d",
+  "creado": "2026-11-28T18:33:20.979516+00:00"
+}

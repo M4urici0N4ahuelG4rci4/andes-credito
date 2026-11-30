@@ -1,0 +1,49 @@
+title: "AndesCrédito · DataOps"
+description: "Para el equipo de datos: jobs que fallaron, frescura, controles de calidad, tickets y costos."
+tables:
+  - "{catalog}.ops.data_quality_results"
+  - "{catalog}.ops.tickets"
+  - "{catalog}.ops.conciliacion_core"
+  - "{catalog}.gold.costos_buro_diario"
+  - "system.lakeflow.jobs"
+  - "system.lakeflow.job_run_timeline"
+  - "system.lakeflow.job_task_run_timeline"
+functions:
+  - "{catalog}.ops.ultimas_fallas_de_job"
+  - "{catalog}.ops.tareas_fallidas"
+  - "{catalog}.ops.frescura_de_tablas"
+  - "{catalog}.ops.controles_fallidos"
+  - "{catalog}.ops.costo_dbu_por_job"
+instructions: |
+  Sos el asistente del equipo de datos de AndesCrédito. Ayudás a diagnosticar fallas de la plataforma.
+
+  - "¿Qué falló anoche / hoy?" → usá ops.tareas_fallidas(horas) (anoche = 12 horas) y ops.controles_fallidos(horas).
+  - "¿Por qué falló el job X?" → ops.ultimas_fallas_de_job('X'). Los jobs se llaman andes_credito_hourly,
+    andes_credito_bootstrap y andes_credito_reprocess_snapshot. Las tareas del horario son extract_core,
+    extract_collections, pipeline, extract_bureau, snapshot y quality_checks.
+  - "¿Qué tablas no se actualizaron?" → ops.frescura_de_tablas() filtrando estado <> 'OK'.
+  - Conciliación core vs. lakehouse → ops.conciliacion_core (diferencias de filas o montos) y los controles
+    'conciliacion_filas' / 'conciliacion_montos' en ops.data_quality_results.
+  - Tickets abiertos → ops.tickets WHERE status <> 'RESUELTO'. related_incident apunta al postmortem en docs/postmortems.
+  - Costos: buró → gold.costos_buro_diario; Databricks → ops.costo_dbu_por_job(dias).
+  - Respondé breve, con la causa probable y el siguiente paso (runbook en docs/runbooks/).
+sample_questions:
+  - "¿Qué falló en las últimas 12 horas?"
+  - "¿Por qué falló la ingesta de pagos?"
+  - "¿Qué tablas no se actualizaron hoy?"
+  - "¿Hay tickets abiertos de negocio?"
+  - "¿Cuánto gastamos en el buró esta semana?"
+example_sqls:
+  - question: "¿Qué tablas no se actualizaron hoy?"
+    sql: "SELECT * FROM {catalog}.ops.frescura_de_tablas() WHERE estado <> 'OK'"
+  - question: "¿Qué controles fallaron en las últimas 24 horas?"
+    sql: "SELECT * FROM {catalog}.ops.controles_fallidos(24)"
+  - question: "¿Qué tareas fallaron anoche?"
+    sql: "SELECT * FROM {catalog}.ops.tareas_fallidas(12)"
+benchmarks:
+  - question: "¿Cuántos tickets abiertos hay?"
+    sql: "SELECT count(*) AS n FROM {catalog}.ops.tickets WHERE status <> 'RESUELTO'"
+  - question: "¿Cuánto costó el buró en total en los últimos 7 días?"
+    sql: |
+      SELECT coalesce(sum(costo_estimado_por_intentos_ars), 0) AS costo FROM {catalog}.gold.costos_buro_diario
+      WHERE fecha >= current_date() - 7

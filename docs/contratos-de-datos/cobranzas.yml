@@ -1,0 +1,23 @@
+fuente: Sistema de cobranzas del call center (API REST /cobranzas/v1/gestiones)
+dueño: Gerencia de Cobranzas
+consumidor: job extract_collections → landing/collections/actions → bronze.collection_actions
+frecuencia: incremental cada hora (updated_since = watermark - 10 min)
+sla:
+  frescura_horas: 3
+  completitud: cantidad leída = X-Total-Count informado por la API
+contrato_api:
+  auth: OAuth2 client-credentials (POST /oauth/token), token de 1 hora
+  paginacion: cursor opaco (next_cursor). Cualquier cambio de paginación es un cambio de contrato.
+  rate_limit: 600 requests/minuto por cliente; 429 con Retry-After
+esquema:
+  action_id: BIGINT
+  loan_id: BIGINT
+  client_id: BIGINT
+  collector_id: BIGINT
+  collector_name: STRING
+  collector_team: STRING
+  action_ts: TIMESTAMP (UTC)
+  channel: "LLAMADA | WHATSAPP | EMAIL"
+  result: "PROMESA | NO_CONTESTA | RECHAZA | NUMERO_ERRONEO | YA_PAGO"
+  notes: STRING (texto libre; las promesas se extraen con ai_extract)
+  updated_at: TIMESTAMP (UTC)

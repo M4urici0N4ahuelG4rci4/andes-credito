@@ -1,0 +1,24 @@
+resources:
+  pipelines:
+    andes_credito_pipeline:
+      name: andes_credito_pipeline
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.bronze.name}
+      serverless: true
+      continuous: false   # lo dispara el job horario (más barato que continuo)
+      channel: CURRENT
+      photon: true
+      root_path: ../src/pipelines
+      libraries:
+        - glob:
+            include: ../src/pipelines/transformations/**
+      configuration:
+        catalog: ${var.catalog}
+        landing_root: /Volumes/${var.catalog}/raw/landing
+        secret_scope: ${var.secret_scope}
+        payments_eventhubs_enabled: ${var.payments_eventhubs_enabled}
+        eventhubs_namespace: ${var.eventhubs_namespace}
+        eventhubs_topic: pagos
+      notifications:
+        - email_recipients: [ "${var.notification_email}" ]
+          alerts: [ on-update-failure, on-update-fatal-failure, on-flow-failure ]

@@ -1,0 +1,105 @@
+{
+ "agente": "AndesCrédito · DataOps",
+ "fecha": "2026-11-30T12:34:55.447758+00:00",
+ "respuestas": [
+  {
+   "pregunta": "¿Qué falló en las últimas 24 horas?",
+   "texto": [
+    "Entiendo que quieres ver todos los controles de calidad que fallaron en las últimas 24 horas.",
+    "No se registraron **fallas** en los controles de calidad durante las últimas **24 horas**: la consulta devolvió **0 resultados**. Con lo visible, no hay evidencia de controles con estado distinto de **OK** en ese período."
+   ],
+   "sql": "SELECT `run_ts`, `check_name`, `target`, `status`, `observed`, `expected`, `details` FROM `andes_credito_dev`.`ops`.`data_quality_results` WHERE `run_ts` >= dateadd(HOUR, -24, current_timestamp()) AND `status` <> 'OK' ORDER BY `run_ts` DESC",
+   "columnas": [
+    "run_ts",
+    "check_name",
+    "target",
+    "status",
+    "observed",
+    "expected",
+    "details"
+   ],
+   "filas": [],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿Qué tablas no se actualizaron hoy?",
+   "texto": [
+    "Quieres saber qué tablas no se actualizaron hoy, es decir, aquellas cuya última actualización registrada fue antes de la fecha actual.",
+    "Hoy, **ninguna** tabla aparece como no actualizada: el resultado devuelve `tabla = NINGUNA` y `ultima_actualizacion = null`. Con este resultado, no hay tablas pendientes de actualización para revisar en este momento."
+   ],
+   "sql": "WITH `ultimas` AS (SELECT `tabla`, MAX(`extracted_at`) AS `ultima_actualizacion` FROM `andes_credito_dev`.`ops`.`conciliacion_core` GROUP BY `tabla`), `no_actualizadas` AS (SELECT `tabla`, `ultima_actualizacion` FROM `ultimas` WHERE CAST(`ultima_actualizacion` AS DATE) < current_date()) SELECT `tabla`, `ultima_actualizacion` FROM `no_actualizadas` UNION ALL SELECT 'NINGUNA' AS `tabla`, CAST(NULL AS TIMESTAMP) AS `ultima_actualizacion` WHERE NOT EXISTS (SELECT 1 FROM `no_actualizadas`)",
+   "columnas": [
+    "tabla",
+    "ultima_actualizacion"
+   ],
+   "filas": [
+    [
+     "NINGUNA",
+     null
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿Cómo dio la conciliación entre el core y el lakehouse?",
+   "texto": [
+    "Quieres ver el resultado más reciente de la conciliación entre el core y el lakehouse, mostrando para cada tabla la cantidad de filas y montos reportados por ambos sistemas, junto con la diferencia entre ellos.",
+    "La conciliación más reciente entre **core** y **lakehouse** dio **sin diferencias** en las 4 tablas consultadas: no hubo desvíos ni en filas ni en montos donde esos datos están informados. Como referencia, **installments** tuvo **504.291** filas y monto **28.294.589.052,19**, **loans** **45.432** filas y **19.206.576.000,00**, **clients** **47.239** filas sin montos informados, y **installments_paid_vs_payments** mostró montos iguales por **13.817.362.081,78** sin conteo de filas; en esta extracción no se observan descalces, así que el siguiente paso sería revisar los controles de calidad si seguís investigando una falla."
+   ],
+   "sql": "WITH `ultima_extraccion` AS (\n  SELECT MAX(`extracted_at`) AS `extracted_at`\n  FROM `andes_credito_dev`.`ops`.`conciliacion_core`\n  WHERE `extracted_at` IS NOT NULL\n)\nSELECT\n  `c`.`extracted_at`,\n  `c`.`tabla`,\n  `c`.`core_filas`,\n  `c`.`silver_filas`,\n  (`c`.`silver_filas` - `c`.`core_filas`) AS `diff_filas`,\n  `c`.`core_suma`,\n  `c`.`silver_suma`,\n  (`c`.`silver_suma` - `c`.`core_suma`) AS `diff_montos`\nFROM `andes_credito_dev`.`ops`.`conciliacion_core` AS `c`\nINNER JOIN `ultima_extraccion` AS `u`\n  ON `c`.`extracted_at` = `u`.`extracted_at`\nWHERE `c`.`tabla` IS NOT NULL\n  AND `c`.`extracted_at` IS NOT NULL\nORDER BY ABS(`silver_filas` - `core_filas`) DESC, ABS(`silver_suma` - `core_suma`) DESC, `c`.`tabla`",
+   "columnas": [
+    "extracted_at",
+    "tabla",
+    "core_filas",
+    "silver_filas",
+    "diff_filas",
+    "core_suma",
+    "silver_suma",
+    "diff_montos"
+   ],
+   "filas": [
+    [
+     "2026-11-30T09:31:54.179Z",
+     "installments",
+     "504291",
+     "504291",
+     "0",
+     "28294589052.19",
+     "28294589052.19",
+     "0.00"
+    ],
+    [
+     "2026-11-30T09:31:54.179Z",
+     "loans",
+     "45432",
+     "45432",
+     "0",
+     "19206576000.00",
+     "19206576000.00",
+     "0.00"
+    ],
+    [
+     "2026-11-30T09:31:54.179Z",
+     "clients",
+     "47239",
+     "47239",
+     "0",
+     null,
+     null,
+     null
+    ],
+    [
+     "2026-11-30T09:31:54.179Z",
+     "installments_paid_vs_payments",
+     null,
+     null,
+     null,
+     "13817362081.78",
+     "13817362081.78",
+     "0.00"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  }
+ ]
+}

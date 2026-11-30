@@ -1,0 +1,495 @@
+{
+ "agente": "AndesCrédito · Riesgo",
+ "fecha": "2026-11-28T21:21:59.673204+00:00",
+ "respuestas": [
+  {
+   "pregunta": "¿Por qué subió la mora en los últimos cuatro meses?",
+   "texto": [
+    "Quieres entender por qué la mora aumentó en los últimos cuatro meses, desglosando el cambio en función de diferentes dimensiones y segmentos. La consulta muestra la participación y la mora en dos momentos (t0 y t1), así como el efecto de la mezcla y el efecto de la tasa para cada segmento y dimensión, para identificar qué contribuyó al aumento total de la mora.",
+    "La suba de la mora en los últimos cuatro meses se explica principalmente por un aumento en la tasa de mora dentro de los segmentos, más que por cambios en la composición de la cartera. Los mayores aportes al incremento provienen de la política v2, el canal APP, clientes con más de 7 meses de antigüedad, y las bandas de score más bajas. Algunos de los principales aportes al aumento de mora son:\n- **Política v2**: +0,0386\n- **APP**: +0,0248\n- **3. 7+ meses de antigüedad**: +0,0225\n- **Banda de score 2. 540-599**: +0,0128\n- **Plazo 12 meses**: +0,0128"
+   ],
+   "sql": "SELECT `dimension`, `segmento`, `participacion_t0`, `participacion_t1`, `mora_t0`, `mora_t1`, `efecto_mezcla`, `efecto_tasa`, `aporte_total` FROM `andes_credito_dev`.`gold`.`caso_mora_descomposicion`",
+   "columnas": [
+    "dimension",
+    "segmento",
+    "participacion_t0",
+    "participacion_t1",
+    "mora_t0",
+    "mora_t1",
+    "efecto_mezcla",
+    "efecto_tasa",
+    "aporte_total"
+   ],
+   "filas": [
+    [
+     "actividad",
+     "COMERCIO",
+     "0.2979291355",
+     "0.2967578996",
+     "0.0598529433",
+     "0.0938598548",
+     "-0.000090",
+     "0.010112",
+     "0.010022"
+    ],
+    [
+     "canal_originacion",
+     "APP",
+     "0.7017394234",
+     "0.7031831481",
+     "0.0589458597",
+     "0.0940504041",
+     "0.000111",
+     "0.024660",
+     "0.024770"
+    ],
+    [
+     "banda_score",
+     "4. 660-719",
+     "0.2682468779",
+     "0.2548354535",
+     "0.0522833745",
+     "0.0743304495",
+     "-0.000849",
+     "0.005766",
+     "0.004917"
+    ],
+    [
+     "antiguedad",
+     "2. 4-6 meses",
+     "0.1898394358",
+     "0.2551771471",
+     "0.0821664824",
+     "0.1162033284",
+     "0.006481",
+     "0.007574",
+     "0.014054"
+    ],
+    [
+     "actividad",
+     "GASTRONOMIA",
+     "0.1803427403",
+     "0.1802265435",
+     "0.0543938274",
+     "0.0853523634",
+     "-0.000008",
+     "0.005582",
+     "0.005573"
+    ],
+    [
+     "actividad",
+     "TRANSPORTE",
+     "0.0817831565",
+     "0.0815859460",
+     "0.0629843167",
+     "0.1031425760",
+     "-0.000017",
+     "0.003281",
+     "0.003264"
+    ],
+    [
+     "actividad",
+     "SERVICIOS",
+     "0.2154523349",
+     "0.2195503932",
+     "0.0559425272",
+     "0.0906077744",
+     "0.000301",
+     "0.007540",
+     "0.007840"
+    ],
+    [
+     "canal_y_banco",
+     "DEBITO_AUTOMATICO · Banco Austral",
+     "0.1859124193",
+     "0.1834264588",
+     "0.0594322675",
+     "0.0904754814",
+     "-0.000187",
+     "0.005733",
+     "0.005547"
+    ],
+    [
+     "banda_score",
+     "2. 540-599",
+     "0.1648723897",
+     "0.1957612392",
+     "0.0634814838",
+     "0.1186919239",
+     "0.002814",
+     "0.009956",
+     "0.012769"
+    ],
+    [
+     "plazo",
+     "18 meses",
+     "0.2645054717",
+     "0.2816524816",
+     "0.0529136351",
+     "0.0877744600",
+     "0.001206",
+     "0.009520",
+     "0.010726"
+    ],
+    [
+     "canal_y_banco",
+     "TRANSFERENCIA · Banco Cuyo",
+     "0.0420775812",
+     "0.0432180846",
+     "0.0570070913",
+     "0.0993211878",
+     "0.000089",
+     "0.001805",
+     "0.001893"
+    ],
+    [
+     "canal_y_banco",
+     "DEBITO_AUTOMATICO · Billetera Ñandú",
+     "0.1259719452",
+     "0.1271589178",
+     "0.0607205033",
+     "0.0969729354",
+     "0.000094",
+     "0.004589",
+     "0.004682"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿Subieron las tasas de los préstamos nuevos?",
+   "texto": [
+    "Quieres ver cómo ha evolucionado la tasa nominal anual promedio (TNA) de los préstamos nuevos, desglosada por mes de originación y banda de score.",
+    "Las tasas promedio de los préstamos nuevos se mantuvieron estables dentro de cada banda de score entre agosto 2025 y noviembre 2026, sin subas significativas en ningún segmento. Por ejemplo, para la banda \"2. 540-599\" la tasa pasó de **90,3%** en agosto 2025 a **92,3%** en noviembre 2026, mientras que para \"5. 720+\" fue de **73,9%** a **74,0%** en el mismo período. \n\nEn todos los segmentos, la variación fue mínima y no se observan aumentos relevantes en la tasa nominal anual por banda."
+   ],
+   "sql": "SELECT date_trunc('MONTH', `cosecha`) AS mes_originacion, `score_band`, `tna_promedio` FROM `andes_credito_dev`.`gold`.`caso_tna_por_banda` WHERE `score_band` IS NOT NULL AND `cosecha` IS NOT NULL AND `tna_promedio` IS NOT NULL GROUP BY ALL ORDER BY mes_originacion ASC, `score_band` ASC",
+   "columnas": [
+    "mes_originacion",
+    "score_band",
+    "tna_promedio"
+   ],
+   "filas": [
+    [
+     "2025-08-01T00:00:00.000Z",
+     "2. 540-599",
+     "0.90315867"
+    ],
+    [
+     "2025-08-01T00:00:00.000Z",
+     "3. 600-659",
+     "0.86578010"
+    ],
+    [
+     "2025-08-01T00:00:00.000Z",
+     "4. 660-719",
+     "0.81339083"
+    ],
+    [
+     "2025-08-01T00:00:00.000Z",
+     "5. 720+",
+     "0.73914273"
+    ],
+    [
+     "2025-09-01T00:00:00.000Z",
+     "2. 540-599",
+     "0.90504692"
+    ],
+    [
+     "2025-09-01T00:00:00.000Z",
+     "3. 600-659",
+     "0.86648785"
+    ],
+    [
+     "2025-09-01T00:00:00.000Z",
+     "4. 660-719",
+     "0.81393852"
+    ],
+    [
+     "2025-09-01T00:00:00.000Z",
+     "5. 720+",
+     "0.73866753"
+    ],
+    [
+     "2025-10-01T00:00:00.000Z",
+     "2. 540-599",
+     "0.90428375"
+    ],
+    [
+     "2025-10-01T00:00:00.000Z",
+     "3. 600-659",
+     "0.86625598"
+    ],
+    [
+     "2025-10-01T00:00:00.000Z",
+     "4. 660-719",
+     "0.81427200"
+    ],
+    [
+     "2025-10-01T00:00:00.000Z",
+     "5. 720+",
+     "0.74014815"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿Los clientes nuevos son peores?",
+   "texto": [
+    "Quieres ver la mora a los 6 meses en libros para cada mes de originación (cosecha) para evaluar si los clientes nuevos tienen peor comportamiento crediticio.",
+    "La mora a 6 meses (mora30_mob6) de los clientes nuevos muestra una tendencia creciente en las cosechas más recientes. Algunos valores representativos son:\n- **Agosto 2025:** 5,2 %\n- **Diciembre 2025:** 5,1 %\n- **Febrero 2026:** 5,3 %\n- **Marzo 2026:** 6,1 %\n- **Abril 2026:** 7,4 %\n\nEsto indica que los clientes originados en los últimos meses presentan una mora más alta a 6 meses que los de cosechas anteriores."
+   ],
+   "sql": "SELECT cosecha, try_divide(sum(saldo_mora30),sum(monto_originado)) AS mora30_mob6\nFROM andes_credito_dev.gold.cosechas WHERE mob = 6 GROUP BY cosecha ORDER BY cosecha",
+   "columnas": [
+    "cosecha",
+    "mora30_mob6"
+   ],
+   "filas": [
+    [
+     "2025-08-01",
+     "0.052484"
+    ],
+    [
+     "2025-09-01",
+     "0.042725"
+    ],
+    [
+     "2025-10-01",
+     "0.048146"
+    ],
+    [
+     "2025-11-01",
+     "0.050912"
+    ],
+    [
+     "2025-12-01",
+     "0.051214"
+    ],
+    [
+     "2026-01-01",
+     "0.049262"
+    ],
+    [
+     "2026-02-01",
+     "0.053458"
+    ],
+    [
+     "2026-03-01",
+     "0.061132"
+    ],
+    [
+     "2026-04-01",
+     "0.074323"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿Nos conviene aprobar clientes con score bajo?",
+   "texto": [
+    "Entiendo que quieres saber si es conveniente aprobar clientes con un score bajo, viendo el margen esperado y otros indicadores financieros por banda de score.",
+    "Los clientes con score bajo (menos de 540) muestran un **margen esperado negativo (-1,0 %)**, lo que indica que no conviene aprobarlos bajo las condiciones actuales. A medida que el score aumenta, el margen esperado mejora, siendo **positivo y creciente** en las bandas superiores. El riesgo de pérdida y el default temprano también son significativamente mayores en los scores bajos."
+   ],
+   "sql": "SELECT score_band, prestamos_observados, margen_esperado_pct, pd_vida_estimada, perdida_esperada_pct, costo_fondeo_pct, badlar_real, tna_promedio, ingreso_interes_pct, default_temprano\nFROM andes_credito_dev.gold.caso_margen_por_score\nWHERE score_band IS NOT NULL\nORDER BY score_band ASC",
+   "columnas": [
+    "score_band",
+    "prestamos_observados",
+    "margen_esperado_pct",
+    "pd_vida_estimada",
+    "perdida_esperada_pct",
+    "costo_fondeo_pct",
+    "badlar_real",
+    "tna_promedio",
+    "ingreso_interes_pct",
+    "default_temprano"
+   ],
+   "filas": [
+    [
+     "1. <540",
+     "803",
+     "-0.009949367858328534",
+     "0.26699875466998757",
+     "0.22694894146948943",
+     "0.10038716920966212",
+     "0.22420833333333334",
+     "0.96669253",
+     "0.432996",
+     "0.16687422166874222"
+    ],
+    [
+     "2. 540-599",
+     "4044",
+     "0.10440803673109743",
+     "0.16656775469831853",
+     "0.14158259149357075",
+     "0.10228299721654431",
+     "0.22420833333333334",
+     "0.91566207",
+     "0.417879",
+     "0.10410484668644907"
+    ],
+    [
+     "3. 600-659",
+     "9182",
+     "0.15601408692761673",
+     "0.11361359181006317",
+     "0.09657155303855369",
+     "0.10398537648790865",
+     "0.22420833333333334",
+     "0.86683235",
+     "0.402275",
+     "0.07100849488128948"
+    ],
+    [
+     "4. 660-719",
+     "8719",
+     "0.17691448770520563",
+     "0.07817410253469435",
+     "0.0664479871544902",
+     "0.10361885574016876",
+     "0.22420833333333334",
+     "0.81455173",
+     "0.376407",
+     "0.048858814084183966"
+    ],
+    [
+     "5. 720+",
+     "7852",
+     "0.17566150346247064",
+     "0.05277636271013755",
+     "0.04485990830361692",
+     "0.10350004676936961",
+     "0.22420833333333334",
+     "0.74033994",
+     "0.342075",
+     "0.03298522669383597"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿Cuánto vamos a perder?",
+   "texto": [
+    "¿Podrías aclarar el horizonte de tiempo para la estimación de pérdidas? Si no lo especificás, asumiré 6 meses sobre la cartera actual. ¿Querés que use ese supuesto?"
+   ],
+   "sql": null,
+   "columnas": [],
+   "filas": [],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿La mora sube por la inflación?",
+   "texto": [
+    "Estás buscando ver la relación entre la mora y la inflación interanual mes a mes, desglosada por rubro.",
+    "La mora y la inflación interanual muestran una tendencia ascendente en los mismos períodos, lo que indica que la suba de la mora coincide con la suba de la inflación. Algunos valores representativos son:\n- **COMERCIO**: mora 0,004 (oct-25), mora 0,083 (oct-26), inflación interanual 31,3 % (oct-25), 33,1 % (oct-26)\n- **TEXTIL**: mora 0,0008 (oct-25), mora 0,0857 (oct-26), inflación interanual 31,3 % (oct-25), 33,1 % (oct-26)\n- **TRANSPORTE**: mora 0,0018 (oct-25), mora 0,0960 (oct-26), inflación interanual 31,3 % (oct-25), 33,1 % (oct-26)\n- **GASTRONOMIA**: mora 0,0032 (oct-25), mora 0,0767 (oct-26), inflación interanual 31,3 % (oct-25), 33,1 % (oct-26)\n- **SERVICIOS**: mora 0,0052 (oct-25), mora 0,0850 (oct-26), inflación interanual 31,3 % (oct-25), 33,1 % (oct-26)"
+   ],
+   "sql": "SELECT `mes`, `rubro`, `mora`, `inflacion_interanual` FROM `andes_credito_dev`.`gold`.`caso_mora_vs_macro` WHERE `mora` IS NOT NULL AND `inflacion_interanual` IS NOT NULL ORDER BY `mes` ASC",
+   "columnas": [
+    "mes",
+    "rubro",
+    "mora",
+    "inflacion_interanual"
+   ],
+   "filas": [
+    [
+     "2025-10-01",
+     "COMERCIO",
+     "0.0041923431",
+     "0.3130875634960908"
+    ],
+    [
+     "2025-10-01",
+     "GASTRONOMIA",
+     "0.0031939133",
+     "0.3130875634960908"
+    ],
+    [
+     "2025-10-01",
+     "OFICIOS",
+     "0.0081750657",
+     "0.3130875634960908"
+    ],
+    [
+     "2025-10-01",
+     "SERVICIOS",
+     "0.0051841537",
+     "0.3130875634960908"
+    ],
+    [
+     "2025-10-01",
+     "TEXTIL",
+     "0.0007559797",
+     "0.3130875634960908"
+    ],
+    [
+     "2025-10-01",
+     "TRANSPORTE",
+     "0.0018380343",
+     "0.3130875634960908"
+    ],
+    [
+     "2025-11-01",
+     "GASTRONOMIA",
+     "0.0121384558",
+     "0.31368193533748423"
+    ],
+    [
+     "2025-11-01",
+     "COMERCIO",
+     "0.0085118479",
+     "0.31368193533748423"
+    ],
+    [
+     "2025-11-01",
+     "OFICIOS",
+     "0.0185197094",
+     "0.31368193533748423"
+    ],
+    [
+     "2025-11-01",
+     "TEXTIL",
+     "0.0120580685",
+     "0.31368193533748423"
+    ],
+    [
+     "2025-11-01",
+     "SERVICIOS",
+     "0.0066078013",
+     "0.31368193533748423"
+    ],
+    [
+     "2025-11-01",
+     "TRANSPORTE",
+     "0.0076266958",
+     "0.31368193533748423"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿Cuál es la mora de cobranzas?",
+   "texto": [
+    "Entiendo que quieres ver la tasa de mora actual desglosada por canal de cobro, mostrando para cada canal la proporción de saldo en mora respecto al saldo total y el saldo total de capital vigente.",
+    "La mora de cobranzas al cierre más reciente es de **9,3%** para el canal de **TRANSFERENCIA** y de **9,2%** para **DEBITO_AUTOMATICO**. El canal con mayor saldo de capital es DEBITO_AUTOMATICO, con $7.117 millones. Ambos canales muestran niveles de mora similares, con una diferencia menor al 0,2% entre ellos."
+   ],
+   "sql": "SELECT `Canal de cobro`, MEASURE(`Mora`) AS mora, MEASURE(`Saldo de capital`) AS saldo\nFROM andes_credito_dev.gold.mv_cartera\nWHERE `Fecha de corte` = (SELECT max(`Fecha de corte`) FROM andes_credito_dev.gold.mv_cartera)\n  AND `Canal de cobro` IS NOT NULL\nGROUP BY ALL\nORDER BY mora DESC",
+   "columnas": [
+    "Canal de cobro",
+    "mora",
+    "saldo"
+   ],
+   "filas": [
+    [
+     "TRANSFERENCIA",
+     "0.0934715799",
+     "3332417380.00"
+    ],
+    [
+     "DEBITO_AUTOMATICO",
+     "0.0918530286",
+     "7117128608.68"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  }
+ ]
+}

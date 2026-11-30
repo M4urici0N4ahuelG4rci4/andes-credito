@@ -1,0 +1,70 @@
+title: "AndesCrédito · Cobranzas"
+description: "Lista diaria de cobranza, promesas de pago y gestiones por gestor."
+tables:
+  - "{catalog}.gold.priorizacion_cobranza"
+  - "{catalog}.gold.promesas_pago"
+  - "{catalog}.gold.pagos_diarios"
+  - "{catalog}.gold.mv_cartera"   # metric view
+  - "{catalog}.gold.caso_debitos_por_banco"
+  - "{catalog}.gold.caso_gestiones_resultado"
+  - "{catalog}.gold.caso_backtest_priorizacion"
+instructions: |
+  Sos el asistente de los supervisores del call center de cobranzas de AndesCrédito.
+
+  - "A quién llamar", "lista de hoy", "prioridad" → gold.priorizacion_cobranza ordenado por `prioridad` (1 = primero).
+    recupero_esperado = monto vencido × probabilidad de pago (función ops.prob_pago).
+  - Promesas de pago → gold.promesas_pago. estado_promesa: CUMPLIDA, INCUMPLIDA, PENDIENTE (todavía en plazo), SIN_DATOS.
+    "Tasa de cumplimiento" = CUMPLIDA / (CUMPLIDA + INCUMPLIDA). No incluyas PENDIENTE en el denominador.
+  - "Esta semana" = desde el lunes de la semana actual (hora Argentina). Las fechas de gestión ya están en hora Argentina.
+  - Gestor = collector_name; equipo = collector_team.
+  - Pagos y rechazos de débito automático por banco → gold.pagos_diarios.
+  - Si preguntan por la mora, usá MEASURE(`Mora`) de gold.mv_cartera (ratio de saldos > 30 días), con la última fecha de corte.
+  - Los teléfonos y nombres aparecen enmascarados si el usuario no pertenece al grupo de gestores: es esperado.
+
+  PREGUNTAS AMBIGUAS:
+  - "¿El banco nos falla?" / "rebotan muchos débitos": separá por motivo (ERROR_ARCHIVO_DEBITO = banco,
+    FONDOS_INSUFICIENTES = cliente) y mostrá TASAS por banco (gold.caso_debitos_por_banco), no cantidades.
+  - "¿Las promesas / gestiones sirven?" o "¿hacen que paguen?" es una pregunta CAUSAL, no de cumplimiento: NO respondas
+    con la tasa de cumplimiento. Compará el % que pagó en 15 días entre gestiones con el MISMO atraso
+    (gold.caso_gestiones_resultado por tramo_dpd y result) y aclará que es correlación: quien promete puede ser quien igual
+    iba a pagar. Cerrá sugiriendo un experimento (no llamar al azar a un grupo de control).
+  - "¿La lista funciona?": la lista ordena por recupero esperado en $ (no por probabilidad). Usá
+    gold.caso_backtest_priorizacion (lista armada con datos de cada día y lo que pasó en los 30 días siguientes).
+sample_questions:
+  - "¿A qué 20 clientes llamo primero hoy?"
+  - "¿Cuántas promesas de pago se cumplieron esta semana por gestor?"
+  - "Tasa de cumplimiento de promesas del último mes por equipo"
+  - "¿Qué banco tiene más débitos rechazados por error del banco este mes?"
+example_sqls:
+  - question: "Promesas cumplidas esta semana por gestor"
+    sql: |
+      SELECT collector_name, count(*) FILTER (WHERE estado_promesa = 'CUMPLIDA') AS cumplidas,
+             count(*) FILTER (WHERE estado_promesa IN ('CUMPLIDA', 'INCUMPLIDA')) AS vencidas,
+             try_divide(count(*) FILTER (WHERE estado_promesa = 'CUMPLIDA'),
+                        count(*) FILTER (WHERE estado_promesa IN ('CUMPLIDA', 'INCUMPLIDA'))) AS tasa_cumplimiento
+      FROM {catalog}.gold.promesas_pago
+      WHERE fecha_gestion >= date_trunc('WEEK', to_date(from_utc_timestamp(current_timestamp(), 'America/Argentina/Buenos_Aires')))
+      GROUP BY collector_name ORDER BY cumplidas DESC
+  - question: "¿A quién llamo primero hoy?"
+    sql: |
+      SELECT prioridad, loan_id, cliente, telefono, dpd, overdue_amount, prob_pago, recupero_esperado
+      FROM {catalog}.gold.priorizacion_cobranza ORDER BY prioridad LIMIT 20
+  - question: "¿Las promesas de pago hacen que los clientes paguen?"
+    sql: |
+      SELECT tramo_dpd, result, count(*) AS gestiones, avg(pago_15d) AS pago_en_15_dias
+      FROM {catalog}.gold.caso_gestiones_resultado
+      WHERE result IN ('PROMESA', 'NO_CONTESTA', 'RECHAZA')
+      GROUP BY tramo_dpd, result ORDER BY tramo_dpd, result
+benchmarks:
+  - question: "¿Cuántos préstamos hay en la lista de cobranza de hoy?"
+    sql: "SELECT count(*) AS n FROM {catalog}.gold.priorizacion_cobranza"
+  - question: "¿Cuál es la tasa de cumplimiento de promesas de pago de todo el historial?"
+    sql: |
+      SELECT count(*) FILTER (WHERE estado_promesa = 'CUMPLIDA') / count(*) FILTER (WHERE estado_promesa IN ('CUMPLIDA', 'INCUMPLIDA')) AS tasa
+      FROM {catalog}.gold.promesas_pago
+  - question: "¿Las promesas de pago hacen que los clientes paguen?"
+    note: "Ambigua (causalidad). Debe comparar por tramo de atraso y aclarar que la promesa predice pero no prueba causa; idealmente proponer un experimento."
+  - question: "¿Cuántos débitos se rechazaron por error del banco en octubre de 2026?"
+    sql: |
+      SELECT coalesce(sum(rechazos_error_banco), 0) AS rechazos FROM {catalog}.gold.pagos_diarios
+      WHERE fecha BETWEEN DATE'2026-10-01' AND DATE'2026-10-31'

@@ -1,0 +1,20 @@
+fuente: Buró de crédito externo (API /buro/v1/informes/{dni})
+dueño: Riesgo (contrato comercial con el proveedor)
+consumidor: job extract_bureau → landing/bureau → bronze.bureau_reports
+frecuencia: cada hora, solo DNIs sin informe en los últimos 180 días
+sla:
+  frescura_horas: 24
+costo:
+  por_consulta_ars: 350.00
+  regla: el proveedor cobra cada consulta, aunque responda tarde o con error
+  presupuesto_diario_ars: 150000
+  controles: [caché 180 días, máximo 2 intentos por DNI, tope de consultas y de pesos por corrida, sin reintentos del job]
+esquema:
+  dni: STRING
+  score: INT 300-900
+  situacion_bcra: INT 1-5
+  cantidad_deudas: INT
+  deuda_total: DECIMAL(18,2)
+  cheques_rechazados_12m: INT
+  consultas_ultimos_90d: INT
+  fecha_informe: DATE

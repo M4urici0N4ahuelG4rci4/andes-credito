@@ -1,0 +1,309 @@
+{
+ "agente": "AndesCrédito · Cobranzas",
+ "fecha": "2026-11-28T21:25:35.329830+00:00",
+ "respuestas": [
+  {
+   "pregunta": "¿El banco nos está fallando con los débitos?",
+   "texto": [
+    "Estás buscando ver las tasas de rechazo de débitos automáticos por banco, separando los rechazos causados por errores del banco y por fondos insuficientes del cliente, ordenados de mayor a menor tasa de error del banco.",
+    "Según los datos, la tasa de error atribuida al banco en los débitos automáticos es **0%** en todos los casos analizados. Esto indica que **ningún banco está fallando por motivos propios** en el proceso de débito; los rechazos se deben exclusivamente a fondos insuficientes de los clientes. Las tasas de rechazo por fondos insuficientes varían entre los bancos, llegando hasta un máximo de **7,43%** en Banco Cuyo."
+   ],
+   "sql": "SELECT `bank`, `tasa_error_banco`, `tasa_sin_fondos` FROM `andes_credito_dev`.`gold`.`caso_debitos_por_banco` WHERE `bank` IS NOT NULL AND `tasa_error_banco` IS NOT NULL AND `tasa_sin_fondos` IS NOT NULL ORDER BY `tasa_error_banco` DESC",
+   "columnas": [
+    "bank",
+    "tasa_error_banco",
+    "tasa_sin_fondos"
+   ],
+   "filas": [
+    [
+     "Banco Pampa",
+     "0.0",
+     "0.011406844106463879"
+    ],
+    [
+     "Banco del Plata",
+     "0.0",
+     "0.009708737864077669"
+    ],
+    [
+     "Banco del Plata",
+     "0.0",
+     "0.003703703703703704"
+    ],
+    [
+     "Banco del Plata",
+     "0.0",
+     "0.048046309696092616"
+    ],
+    [
+     "Banco Austral",
+     "0.0",
+     "0.0266384778012685"
+    ],
+    [
+     "Billetera Ñandú",
+     "0.0",
+     "0.028875379939209727"
+    ],
+    [
+     "Banco Cuyo",
+     "0.0",
+     "0.015130674002751032"
+    ],
+    [
+     "Banco Cuyo",
+     "0.0",
+     "0.016853932584269662"
+    ],
+    [
+     "Banco del Plata",
+     "0.0",
+     "0.04257393565160871"
+    ],
+    [
+     "Banco Austral",
+     "0.0",
+     "0.032148260211800304"
+    ],
+    [
+     "Billetera Ñandú",
+     "0.0",
+     "0.025"
+    ],
+    [
+     "Banco Austral",
+     "0.0",
+     "0.0461404526987812"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿Las promesas de pago hacen que los clientes paguen?",
+   "texto": [
+    "Quieres saber cuántas promesas de pago se hicieron y cuántas de ellas se cumplieron, además de la tasa de cumplimiento de esas promesas.",
+    "De las promesas de pago registradas, **6.396** fueron cumplidas y **10.265** fueron incumplidas. La tasa de cumplimiento es **39%** (6.396 cumplidas de 16.661 promesas totales consideradas). Esto indica que una parte significativa de los clientes cumple sus promesas, pero la mayoría no lo hace."
+   ],
+   "sql": "SELECT `estado_promesa`, COUNT(*) AS promesas, SUM(CASE WHEN `estado_promesa` = 'CUMPLIDA' THEN 1 ELSE 0 END) AS cumplidas, try_divide(SUM(CASE WHEN `estado_promesa` = 'CUMPLIDA' THEN 1 ELSE 0 END), COUNT(*)) AS tasa_cumplimiento FROM `andes_credito_dev`.`gold`.`promesas_pago` WHERE `estado_promesa` IN ('CUMPLIDA', 'INCUMPLIDA') GROUP BY `estado_promesa` ORDER BY `estado_promesa`",
+   "columnas": [
+    "estado_promesa",
+    "promesas",
+    "cumplidas",
+    "tasa_cumplimiento"
+   ],
+   "filas": [
+    [
+     "CUMPLIDA",
+     "6396",
+     "6396",
+     "1.0"
+    ],
+    [
+     "INCUMPLIDA",
+     "10265",
+     "0",
+     "0.0"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿La lista de cobranza funciona?",
+   "texto": [
+    "Estás buscando evaluar la efectividad de la lista de cobranza agrupando los préstamos por decil de prioridad. Quieres ver el promedio del recupero esperado, la tasa promedio de pago en los 30 días siguientes y el monto promedio cobrado en esos 30 días para cada decil.",
+    "La lista de cobranza muestra que los deciles con mayor recupero esperado (decil 1) también tienen el monto cobrado más alto en los 30 días siguientes, mientras que los deciles más bajos (decil 10) tienen montos cobrados y recupero esperado significativamente menores. Ejemplos incluyen:\n- **Decil 1**: recupero esperado promedio $81.236, monto cobrado $103.842, tasa de pago 54%\n- **Decil 5**: recupero esperado promedio $21.679, monto cobrado $43.455, tasa de pago 56%\n- **Decil 10**: recupero esperado promedio $4.011, monto cobrado $19.314, tasa de pago 53%\nEsto indica que la priorización por recupero esperado logra concentrar la mayor recuperación en los primeros deciles de la lista."
+   ],
+   "sql": "SELECT `decil`, AVG(`recupero_esperado`) AS `recupero_esperado_promedio`, AVG(`pago_30d`) AS `tasa_pago_30d`, AVG(`cobrado_30d`) AS `monto_cobrado_30d_promedio`\nFROM `andes_credito_dev`.`gold`.`caso_backtest_priorizacion`\nWHERE `decil` IS NOT NULL\nGROUP BY `decil`\nORDER BY `decil` ASC",
+   "columnas": [
+    "decil",
+    "recupero_esperado_promedio",
+    "tasa_pago_30d",
+    "monto_cobrado_30d_promedio"
+   ],
+   "filas": [
+    [
+     "1",
+     "81235.95467060884",
+     "0.5439605587510271",
+     "103841.550205"
+    ],
+    [
+     "2",
+     "49944.992531307995",
+     "0.5617792421746294",
+     "78872.901483"
+    ],
+    [
+     "3",
+     "36411.88317449874",
+     "0.6001648804616653",
+     "67019.655507"
+    ],
+    [
+     "4",
+     "27709.120672995883",
+     "0.5478547854785478",
+     "50120.271097"
+    ],
+    [
+     "5",
+     "21678.572266567087",
+     "0.5637417218543046",
+     "43455.175116"
+    ],
+    [
+     "6",
+     "16910.162267961914",
+     "0.5397350993377483",
+     "40517.055952"
+    ],
+    [
+     "7",
+     "13323.973884925424",
+     "0.5675227837613919",
+     "32297.497804"
+    ],
+    [
+     "8",
+     "10287.54095584175",
+     "0.5691797845898923",
+     "28371.637225"
+    ],
+    [
+     "9",
+     "7513.7747442885575",
+     "0.5638474295190713",
+     "24055.816932"
+    ],
+    [
+     "10",
+     "4011.3062507404643",
+     "0.5265339966832504",
+     "19313.638566"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿A qué 10 clientes llamo primero hoy?",
+   "texto": [
+    "Quieres ver los 10 clientes con mayor prioridad para llamar hoy, mostrando su prioridad, ID del préstamo, nombre del cliente, teléfono, días de atraso, monto vencido, probabilidad de pago y recupero esperado.",
+    "Hoy, los primeros 10 clientes a llamar según la prioridad de recupero esperado son:\n- **Genaro Godoy** (tel: +54 9 11 6956-1797, recupero esperado: $172.250, prioridad 1)\n- **Renzo Moreno** (tel: +54 9 11 2048-6991, recupero esperado: $152.274, prioridad 2)\n- **Emma Gonzalez** (tel: +54 9 11 2457-2416, recupero esperado: $149.063, prioridad 3)\n- **Luz Milagros Fernandez** (tel: +54 9 11 6900-5797, recupero esperado: $142.581, prioridad 4)\n- **Martín Gomez** (tel: +54 9 11 6403-4961, recupero esperado: $142.123, prioridad 5)\n- **Valentino Fernandez** (tel: +54 9 11 3550-6927, recupero esperado: $141.819, prioridad 6)\n- **Valentina Perez** (tel: +54 9 11 3513-4857, recupero esperado: $136.468, prioridad 7)\n- **Emilia Ponce** (tel: +54 9 11 4322-6142, recupero esperado: $133.501, prioridad 8)\n- **Lautaro Benjamin Silva** (tel: +54 9 11 5490-8324, recupero esperado: $130.088, prioridad 9)\n- **Josefina Olivera** (tel: +54 9 11 5478-2612, recupero esperado: $125.037, prioridad 10)\nEl recupero esperado de estos clientes varía entre $125.037 y $172.250, priorizando los montos más altos y la probabilidad de pago."
+   ],
+   "sql": "SELECT prioridad, loan_id, cliente, telefono, dpd, overdue_amount, prob_pago, recupero_esperado\nFROM andes_credito_dev.gold.priorizacion_cobranza\nORDER BY prioridad\nLIMIT 10",
+   "columnas": [
+    "prioridad",
+    "loan_id",
+    "cliente",
+    "telefono",
+    "dpd",
+    "overdue_amount",
+    "prob_pago",
+    "recupero_esperado"
+   ],
+   "filas": [
+    [
+     "1",
+     "922760",
+     "Genaro Godoy",
+     "+54 9 11 6956-1797",
+     "5",
+     "214561.67",
+     "0.8028",
+     "172250.11"
+    ],
+    [
+     "2",
+     "925395",
+     "Renzo Moreno",
+     "+54 9 11 2048-6991",
+     "13",
+     "240521.71",
+     "0.6331",
+     "152274.29"
+    ],
+    [
+     "3",
+     "926564",
+     "Emma Gonzalez",
+     "+54 9 11 2457-2416",
+     "1",
+     "211707.23",
+     "0.7041",
+     "149063.06"
+    ],
+    [
+     "4",
+     "922591",
+     "Luz Milagros Fernandez",
+     "+54 9 11 6900-5797",
+     "6",
+     "204652.43",
+     "0.6967",
+     "142581.35"
+    ],
+    [
+     "5",
+     "929484",
+     "Martín Gomez",
+     "+54 9 11 6403-4961",
+     "38",
+     "465978.68",
+     "0.305",
+     "142123.50"
+    ],
+    [
+     "6",
+     "933013",
+     "Valentino Fernandez",
+     "+54 9 11 3550-6927",
+     "6",
+     "242095.27",
+     "0.5858",
+     "141819.41"
+    ],
+    [
+     "7",
+     "929673",
+     "Valentina Perez",
+     "+54 9 11 3513-4857",
+     "4",
+     "181353.43",
+     "0.7525",
+     "136468.46"
+    ],
+    [
+     "8",
+     "929751",
+     "Emilia Ponce",
+     "+54 9 11 4322-6142",
+     "36",
+     "381430.88",
+     "0.35",
+     "133500.81"
+    ],
+    [
+     "9",
+     "919675",
+     "Lautaro Benjamin Silva",
+     "+54 9 11 5490-8324",
+     "2",
+     "167466.13",
+     "0.7768",
+     "130087.69"
+    ],
+    [
+     "10",
+     "929491",
+     "Josefina Olivera",
+     "+54 9 11 5478-2612",
+     "5",
+     "193286.79",
+     "0.6469",
+     "125037.22"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  }
+ ]
+}

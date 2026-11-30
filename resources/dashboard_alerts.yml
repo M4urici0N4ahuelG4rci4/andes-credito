@@ -1,0 +1,71 @@
+resources:
+  dashboards:
+    directorio:
+      display_name: "AndesCrédito · Cartera y mora"
+      file_path: ../src/dashboards/directorio.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: gold
+
+  alerts:
+    pagos_sin_actualizar:
+      display_name: "[${bundle.target}] Pagos sin datos nuevos hace más de 2 horas"
+      warehouse_id: ${var.warehouse_id}
+      query_text: >
+        SELECT (unix_timestamp(current_timestamp()) - unix_timestamp(max(_ingested_at))) / 3600 AS horas
+        FROM ${var.catalog}.bronze.payment_events
+      evaluation:
+        comparison_operator: GREATER_THAN
+        source: { name: horas, display: horas }
+        threshold: { value: { double_value: 2 } }
+        notification:
+          notify_on_ok: true
+          subscriptions:
+            - user_email: ${var.notification_email}
+      schedule:
+        pause_status: ${var.schedule_status}
+        quartz_cron_schedule: "0 15 * * * ?"
+        timezone_id: America/Argentina/Buenos_Aires
+
+    costo_buro:
+      display_name: "[${bundle.target}] Costo del buró de hoy por encima del presupuesto"
+      warehouse_id: ${var.warehouse_id}
+      query_text: >
+        SELECT coalesce(sum(costo_estimado_por_intentos_ars), 0) AS costo
+        FROM ${var.catalog}.gold.costos_buro_diario
+        WHERE fecha = to_date(from_utc_timestamp(current_timestamp(), 'America/Argentina/Buenos_Aires'))
+      evaluation:
+        comparison_operator: GREATER_THAN
+        source: { name: costo, display: costo }
+        threshold: { value: { double_value: 150000 } }
+        notification:
+          notify_on_ok: false
+          subscriptions:
+            - user_email: ${var.notification_email}
+      schedule:
+        pause_status: ${var.schedule_status}
+        quartz_cron_schedule: "0 30 * * * ?"
+        timezone_id: America/Argentina/Buenos_Aires
+
+    salto_de_mora:
+      display_name: "[${bundle.target}] La mora oficial cambió más de 1 punto en un día"
+      warehouse_id: ${var.warehouse_id}
+      query_text: >
+        WITH d AS (
+          SELECT snapshot_date, sum(outstanding_principal) FILTER (WHERE dpd > 30) / sum(outstanding_principal) AS mora
+          FROM ${var.catalog}.gold.portfolio_snapshot
+          WHERE snapshot_date >= current_date() - 3 GROUP BY snapshot_date
+        )
+        SELECT abs(max_by(mora, snapshot_date) - min_by(mora, snapshot_date)) * 100 AS salto_pp FROM d
+      evaluation:
+        comparison_operator: GREATER_THAN
+        source: { name: salto_pp, display: salto_pp }
+        threshold: { value: { double_value: 1 } }
+        notification:
+          notify_on_ok: false
+          subscriptions:
+            - user_email: ${var.notification_email}
+      schedule:
+        pause_status: ${var.schedule_status}
+        quartz_cron_schedule: "0 0 9 * * ?"
+        timezone_id: America/Argentina/Buenos_Aires

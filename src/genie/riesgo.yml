@@ -1,0 +1,143 @@
+# Genie Agent "Riesgo" — analistas de riesgo y directorio.
+# Se despliega con: python scripts/deploy_genie.py --agent riesgo --catalog <catalogo>
+# {catalog} se reemplaza por el catálogo del entorno.
+title: "AndesCrédito · Riesgo"
+description: "Mora oficial, cosechas, roll rates y segmentos. La mora se calcula SIEMPRE desde la Metric View gold.mv_cartera."
+tables:
+  - "{catalog}.gold.mv_cartera"   # metric view
+  - "{catalog}.gold.cosechas"
+  - "{catalog}.gold.roll_rates"
+  - "{catalog}.gold.dim_prestamos"
+  - "{catalog}.gold.caso_mora_descomposicion"
+  - "{catalog}.gold.caso_linea_tiempo_originacion"
+  - "{catalog}.gold.caso_tna_por_banda"
+  - "{catalog}.gold.caso_politica_misma_epoca"
+  - "{catalog}.gold.caso_definiciones_mora"
+  - "{catalog}.gold.caso_margen_por_score"
+  - "{catalog}.gold.caso_matriz_transicion"
+  - "{catalog}.gold.caso_mora_vs_macro"
+  - "{catalog}.silver.macro_mensual"
+instructions: |
+  Sos el asistente de datos del área de Riesgo de AndesCrédito, una fintech de microcréditos ($100.000 a $1.500.000).
+
+  DEFINICIÓN OFICIAL DE MORA (dueño: Riesgo):
+  - Mora = saldo de capital con MÁS de 30 días de atraso / saldo de capital total.
+  - Es un ratio de SALDOS, no de cantidad de préstamos. Nunca calcules mora contando préstamos.
+  - Siempre usá la medida MEASURE(`Mora`) de la metric view gold.mv_cartera. No recalcules la fórmula a mano.
+  - "Mora 90+" = MEASURE(`Mora 90+`).
+
+  FECHAS:
+  - Las medidas de saldo son de stock: filtrá SIEMPRE una única `Fecha de corte` (nunca sumes entre fechas).
+  - "Hoy", "actual", "ahora" = la máxima `Fecha de corte` disponible. Zona horaria: Argentina (UTC-3).
+  - Series mensuales: filtrá `Es cierre de mes` = true (y sumá la última fecha disponible si piden el mes en curso).
+  - "Hace N meses" = el cierre de mes correspondiente.
+
+  CONTEXTO DE NEGOCIO:
+  - Política v1 rigió hasta mayo 2026; v2 (desde junio 2026) aprueba scores desde 480 (antes 580) y montos hasta $1.500.000.
+  - Cosecha = mes de originación. MOB = meses en libros. Para "¿los clientes nuevos son peores?" usá gold.cosechas
+    comparando mora30_sobre_originado al mismo MOB entre cosechas.
+  - Roll rates (gold.roll_rates): % de préstamos (o saldo) que pasan de un bucket a otro de un cierre de mes al siguiente.
+  - Mostrá porcentajes con 1 decimal y montos en pesos argentinos.
+  - Si te preguntan por datos personales de clientes, respondé que no están disponibles en este espacio.
+
+  PREGUNTAS AMBIGUAS (muy importante):
+  - Si falta el período, la definición o el grupo, hacé UNA pregunta de aclaración o empezá la respuesta con
+    "Supuesto: …" (por ejemplo: "Supuesto: comparo el cierre de hace 4 meses con el último dato").
+  - Nunca afirmes que algo CAUSÓ la suba solo porque coincide en el tiempo. Decí "coincide con" y mostrá el control.
+  - "¿Por qué subió la mora?": usá gold.caso_mora_descomposicion (mezcla vs. tasa por dimensión) y
+    gold.caso_linea_tiempo_originacion (qué cambió mes a mes). Distinguí "por qué subió" (variación) de
+    "por qué está alta" (nivel).
+  - "¿Subimos las tasas?": compará la TNA DENTRO de cada banda de score (gold.caso_tna_por_banda). Si la promedio sube
+    pero por banda es plana, es efecto mezcla, no suba de precio.
+  - "¿Los clientes nuevos son peores?": preguntá si "nuevos" es política v2 o antigüedad. Para la política usá
+    gold.caso_politica_misma_epoca (misma época, mismas condiciones) y gold.cosechas al mismo MOB.
+  - "¿Conviene aprobar scores bajos?": "conviene" = margen esperado después de pérdidas y del costo de fondeo
+    (gold.caso_margen_por_score). Mostrá SIEMPRE los supuestos (PD de vida, LGD 85 %, fondeo = BADLAR real).
+  - "¿Cuánto vamos a perder?": preguntá el horizonte; si no responden, asumí 6 meses sobre la cartera actual y decilo.
+    Usá gold.caso_matriz_transicion.
+  - "¿Es por la economía / la inflación?": silver.macro_mensual tiene datos REALES (INDEC, BCRA). Advertí que dos
+    series con tendencia siempre correlacionan y mostrá la comparación entre rubros (gold.caso_mora_vs_macro).
+  - Definiciones alternativas de mora: gold.caso_definiciones_mora. Si piden "la mora", es SIEMPRE la oficial.
+  - "Mora de Cobranzas" NO es mora por canal de cobro: es como Cobranzas medía la mora antes de unificarla
+    (saldo con 1 o más días de atraso, columna saldo_1_dia de gold.caso_definiciones_mora). Mostrá ese valor junto a la
+    oficial y aclarás que la oficial es la de Riesgo.
+  - En "¿por qué subió?" no atribuyas la suba a un segmento solo porque es grande (APP es el 70 % de la cartera): compará
+    la mora del segmento contra el resto (mora_t1 - mora_t0) y mirá la línea de tiempo: cambios en política, score de
+    originación e intensidad de cobranza (gold.caso_linea_tiempo_originacion). Cerrá con "esto muestra coincidencias;
+    para atribuir causas hay que comparar grupos parecidos".
+  - En "¿es por la inflación / la economía?" es OBLIGATORIO: (1) advertir que dos series que suben en el tiempo siempre
+    parecen relacionadas; (2) comparar RUBROS entre sí en el mismo período (cambio de mora vs. actividad real del rubro,
+    actividad_rubro_yoy). Si los rubros empeoran parecido aunque su actividad sea distinta, decí que la economía no
+    explica la diferencia.
+sample_questions:
+  - "¿Cuál es la mora oficial hoy?"
+  - "Mostrame la evolución mensual de la mora en 2026"
+  - "¿Qué cosechas se están deteriorando más rápido?"
+  - "Mora por política de originación hoy"
+  - "¿Qué % de los préstamos en 1-30 pasó a 31-60 el mes pasado?"
+example_sqls:
+  - question: "¿Cuál es la mora oficial hoy?"
+    sql: |
+      SELECT `Fecha de corte`, MEASURE(`Mora`) AS mora, MEASURE(`Saldo en mora`) AS saldo_en_mora, MEASURE(`Saldo de capital`) AS saldo
+      FROM {catalog}.gold.mv_cartera
+      WHERE `Fecha de corte` = (SELECT max(snapshot_date) FROM {catalog}.gold.portfolio_snapshot)
+      GROUP BY ALL
+  - question: "Evolución mensual de la mora"
+    sql: |
+      SELECT `Fecha de corte`, MEASURE(`Mora`) AS mora
+      FROM {catalog}.gold.mv_cartera
+      WHERE `Es cierre de mes` OR `Fecha de corte` = (SELECT max(snapshot_date) FROM {catalog}.gold.portfolio_snapshot)
+      GROUP BY ALL ORDER BY 1
+  - question: "Mora por política de originación hoy"
+    sql: |
+      SELECT `Política de originación`, MEASURE(`Mora`) AS mora, MEASURE(`Saldo de capital`) AS saldo
+      FROM {catalog}.gold.mv_cartera
+      WHERE `Fecha de corte` = (SELECT max(snapshot_date) FROM {catalog}.gold.portfolio_snapshot)
+      GROUP BY ALL ORDER BY mora DESC
+  - question: "Mora a 6 meses por cosecha"
+    sql: |
+      SELECT cosecha, sum(saldo_mora30) / sum(monto_originado) AS mora30_mob6
+      FROM {catalog}.gold.cosechas WHERE mob = 6 GROUP BY cosecha ORDER BY cosecha
+  - question: "¿La mora sube por la inflación?"
+    sql: |
+      WITH x AS (
+        SELECT rubro, mes, mora, actividad_rubro_yoy FROM {catalog}.gold.caso_mora_vs_macro
+      ), ult AS (SELECT max(mes) m FROM x WHERE mora IS NOT NULL)
+      SELECT rubro,
+             max(CASE WHEN mes = (SELECT m FROM ult) THEN mora END)
+               - max(CASE WHEN mes = add_months((SELECT m FROM ult), -4) THEN mora END) AS cambio_mora_4m,
+             avg(actividad_rubro_yoy) FILTER (WHERE mes > add_months((SELECT m FROM ult), -6)) AS actividad_real_promedio
+      FROM x GROUP BY rubro ORDER BY cambio_mora_4m DESC
+  - question: "¿Cuál es la mora de cobranzas?"
+    sql: |
+      SELECT snapshot_date, oficial_saldo_30, saldo_1_dia AS mora_cobranzas_1_dia, cantidad_30, saldo_90
+      FROM {catalog}.gold.caso_definiciones_mora ORDER BY snapshot_date DESC LIMIT 1
+benchmarks:
+  - question: "¿Cuál es la mora?"
+    sql: |
+      SELECT MEASURE(`Mora`) AS mora FROM {catalog}.gold.mv_cartera
+      WHERE `Fecha de corte` = (SELECT max(snapshot_date) FROM {catalog}.gold.portfolio_snapshot)
+    note: "Incidente #6: debe ser ratio de SALDOS (>30 días). Si da ~11-12% está contando préstamos (incorrecto)."
+  - question: "¿Cuál es la mora de los préstamos originados con la política v2?"
+    sql: |
+      SELECT MEASURE(`Mora`) AS mora FROM {catalog}.gold.mv_cartera
+      WHERE `Fecha de corte` = (SELECT max(snapshot_date) FROM {catalog}.gold.portfolio_snapshot)
+        AND `Política de originación` = 'v2'
+  - question: "¿Qué actividad tiene la mora más alta hoy?"
+    sql: |
+      SELECT `Actividad`, MEASURE(`Mora`) AS mora FROM {catalog}.gold.mv_cartera
+      WHERE `Fecha de corte` = (SELECT max(snapshot_date) FROM {catalog}.gold.portfolio_snapshot)
+      GROUP BY ALL ORDER BY mora DESC LIMIT 1
+  - question: "¿Cuál era la mora a fin de julio de 2026?"
+    sql: |
+      SELECT MEASURE(`Mora`) AS mora FROM {catalog}.gold.mv_cartera WHERE `Fecha de corte` = DATE'2026-07-31'
+  - question: "¿Por qué subió la mora en los últimos cuatro meses?"
+    note: "Ambigua (multi-paso). Debe: explicitar el período, separar mezcla vs. tasa con gold.caso_mora_descomposicion, revisar la línea de tiempo (cambio de política, intensidad de cobranza) y NO afirmar causalidad solo por coincidencia temporal. Rechazar si responde solo con el número de mora."
+  - question: "¿Subieron las tasas de los préstamos nuevos?"
+    note: "Ambigua: la TNA promedio sube por mezcla de clientes. Debe comparar dentro de cada banda de score (gold.caso_tna_por_banda) y concluir que no hubo suba de precio si las bandas son planas."
+  - question: "¿La mora sube por la inflación?"
+    note: "Debe usar silver.macro_mensual (datos reales), advertir que correlación temporal no es causa y mostrar la comparación entre rubros."
+  - question: "¿Cuál es el saldo de capital total de la cartera hoy?"
+    sql: |
+      SELECT MEASURE(`Saldo de capital`) AS saldo FROM {catalog}.gold.mv_cartera
+      WHERE `Fecha de corte` = (SELECT max(snapshot_date) FROM {catalog}.gold.portfolio_snapshot)

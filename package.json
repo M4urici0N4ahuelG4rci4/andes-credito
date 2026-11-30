@@ -1,0 +1,10 @@
+{
+  "name": "andes-credito-docs",
+  "private": true,
+  "description": "Solo para generar diagramas y capturas (Playwright)",
+  "scripts": {
+    "diagrams": "python scripts/diagrams/build.py && node scripts/render/render_excalidraw.js",
+    "screenshots": "node scripts/render/screenshot.js docs/capturas/html/*.html"
+  },
+  "devDependencies": { "playwright": "1.63.0" }
+}

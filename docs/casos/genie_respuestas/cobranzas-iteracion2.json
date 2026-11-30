@@ -1,0 +1,96 @@
+{
+ "agente": "AndesCrédito · Cobranzas",
+ "fecha": "2026-11-28T21:27:20.917506+00:00",
+ "respuestas": [
+  {
+   "pregunta": "¿Las promesas de pago hacen que los clientes paguen?",
+   "texto": [
+    "Quieres ver cuántas gestiones se hicieron y el promedio de pagos realizados en los 15 días siguientes, desglosado por el tramo de días de atraso y el resultado de la gestión (promesa, no contesta o rechaza).",
+    "¿Quieres que también te muestre el pago promedio en 15 días para gestiones con otros resultados distintos a 'PROMESA', 'NO_CONTESTA' y 'RECHAZA'?",
+    "Los clientes que prometen pagar tienen una tasa de pago en 15 días más alta que quienes no contestan o rechazan, en todos los tramos de atraso. Por ejemplo, en el tramo 01-15 días, el 73% de quienes prometen pagan en 15 días, frente al 38% de quienes no contestan o rechazan. Sin embargo, esto muestra una correlación y no necesariamente causalidad: quienes prometen pagar pueden ser quienes igual iban a pagar; para saber si las promesas causan el pago, se recomienda hacer un experimento controlado."
+   ],
+   "sql": "SELECT `tramo_dpd`, `result`, count(*) AS gestiones, avg(`pago_15d`) AS pago_en_15_dias\nFROM `andes_credito_dev`.`gold`.`caso_gestiones_resultado`\nWHERE `result` IN ('PROMESA', 'NO_CONTESTA', 'RECHAZA')\nGROUP BY `tramo_dpd`, `result` ORDER BY `tramo_dpd`, `result`",
+   "columnas": [
+    "tramo_dpd",
+    "result",
+    "gestiones",
+    "pago_en_15_dias"
+   ],
+   "filas": [
+    [
+     "01-15",
+     "NO_CONTESTA",
+     "5454",
+     "0.38595526219288595"
+    ],
+    [
+     "01-15",
+     "PROMESA",
+     "7410",
+     "0.730229419703104"
+    ],
+    [
+     "01-15",
+     "RECHAZA",
+     "2042",
+     "0.38491674828599415"
+    ],
+    [
+     "16-30",
+     "NO_CONTESTA",
+     "2966",
+     "0.46931894807821983"
+    ],
+    [
+     "16-30",
+     "PROMESA",
+     "2328",
+     "0.5859106529209622"
+    ],
+    [
+     "16-30",
+     "RECHAZA",
+     "1170",
+     "0.46324786324786327"
+    ],
+    [
+     "31-60",
+     "NO_CONTESTA",
+     "3699",
+     "0.18842930521762638"
+    ],
+    [
+     "31-60",
+     "PROMESA",
+     "2552",
+     "0.34992163009404387"
+    ],
+    [
+     "31-60",
+     "RECHAZA",
+     "1349",
+     "0.1927353595255745"
+    ],
+    [
+     "61+",
+     "NO_CONTESTA",
+     "8258",
+     "0.09760232501816421"
+    ],
+    [
+     "61+",
+     "PROMESA",
+     "4725",
+     "0.10624338624338624"
+    ],
+    [
+     "61+",
+     "RECHAZA",
+     "3222",
+     "0.09404096834264432"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+fuente: Metric View gold.mv_cartera (sobre gold.portfolio_snapshot)
+dueño: Gerencia de Riesgo
+consumidor: Dashboard de Directorio, Genie Agents (Riesgo, Cobranzas), reportes
+frecuencia: snapshot recalculado cada hora (ventana móvil de 7 días)
+sla:
+  frescura_horas: 3
+metricas:
+  mora:
+    definicion: saldo de capital de préstamos con MÁS de 30 días de atraso / saldo de capital total
+    tipo: ratio de saldos (no de cantidades)
+    granularidad: "fecha de corte (stock: no sumar entre fechas)"
+    dueño: Riesgo
+    historia: >
+      Hasta nov-2026 Riesgo usaba esta definición y Cobranzas contaba préstamos con 1+ día de atraso.
+      Se unificó en esta Metric View (ver docs/postmortems/06-genie-mora-incorrecta.md).
+  mora_90:
+    definicion: saldo de capital con más de 90 días de atraso / saldo de capital total
+  dias_de_atraso:
+    definicion: días desde el vencimiento impago más antiguo a la fecha de corte (0 si vence hoy o después)
+  bucket:
+    valores: [AL_DIA, 1-30, 31-60, 61-90, 90+]
+  saldo_de_capital:
+    definicion: capital de las cuotas no pagadas (pagos aprobados y no revertidos al corte < total de la cuota)
+  roll_rate:
+    definicion: "% de préstamos (o saldo) en el bucket X al cierre de M que están en el bucket Y al cierre de M+1"
+  cosecha:
+    definicion: mes de desembolso; mora de cosecha = saldo +30 días / monto originado de la cosecha, por meses en libros

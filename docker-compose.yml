@@ -1,0 +1,25 @@
+# Entorno local completo: Postgres (hace de Neon) + API de la empresa.
+#   docker compose up -d && make seed && make live
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: andes
+      POSTGRES_PASSWORD: andes
+      POSTGRES_DB: andes
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U andes"]
+      interval: 3s
+      retries: 20
+  api:
+    build:
+      context: .
+      dockerfile: source_apis/Dockerfile
+    environment:
+      PG_DSN: postgresql://andes:andes@postgres:5432/andes
+      LOCAL_EVENTS_DIR: /data/eventhub_local
+    volumes: ["./data:/data"]
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }

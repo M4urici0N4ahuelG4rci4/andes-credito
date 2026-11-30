@@ -1,0 +1,65 @@
+# Declarative Automation Bundle de AndesCrédito.
+#   databricks bundle validate -t dev
+#   databricks bundle deploy   -t dev
+#   databricks bundle run andes_credito_bootstrap -t dev   # primera vez
+bundle:
+  name: andes_credito
+
+include:
+  - resources/*.yml
+
+artifacts:
+  andes_credito_lib:
+    type: whl
+    build: uv build --wheel
+    path: .
+
+variables:
+  catalog:
+    description: Catálogo de Unity Catalog del entorno
+  warehouse_id:
+    description: SQL warehouse (serverless) para dashboards, alertas y Genie
+  notification_email:
+    description: A quién avisar cuando falla un job o salta una alerta
+    default: ${workspace.current_user.userName}
+  secret_scope:
+    description: Secret scope respaldado por Azure Key Vault
+    default: andes-credito
+  payments_eventhubs_enabled:
+    description: "true = leer pagos en vivo desde Event Hubs; false = solo archivos (Free Edition)"
+    default: "false"
+  eventhubs_namespace:
+    description: Namespace de Event Hubs (sin .servicebus.windows.net)
+    default: ""
+  schedule_status:
+    description: PAUSED en dev para no gastar; UNPAUSED en prod
+    default: PAUSED
+  bureau_daily_budget:
+    description: Presupuesto diario del buró en ARS
+    default: "150000"
+
+targets:
+  dev:
+    # Sin "mode: development": ese modo prefija los esquemas (dev_<usuario>_silver) y el SQL usa nombres fijos.
+    # El aislamiento entre entornos lo da el catálogo (andes_credito_dev / andes_credito_prod).
+    default: true
+    presets:
+      pipelines_development: true
+      trigger_pause_status: PAUSED
+    variables:
+      catalog: andes_credito_dev
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: andes_credito_prod
+      schedule_status: UNPAUSED
+      payments_eventhubs_enabled: "true"
+    # En prod los jobs corren como service principal (configurar el application id en CI)
+    # run_as:
+    #   service_principal_name: ${var.prod_service_principal}
+    permissions:
+      - group_name: data_engineers
+        level: CAN_MANAGE

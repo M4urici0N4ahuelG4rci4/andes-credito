@@ -1,0 +1,233 @@
+{
+ "agente": "AndesCrédito · Riesgo",
+ "fecha": "2026-11-28T21:23:34.288233+00:00",
+ "respuestas": [
+  {
+   "pregunta": "¿Por qué subió la mora en los últimos cuatro meses?",
+   "texto": [
+    "Entiendo que quieres saber por qué subió la mora en los últimos cuatro meses, desglosado por dimensión y segmento. La consulta muestra la participación y la mora en dos momentos diferentes, así como el efecto de la mezcla y el efecto de la tasa para cada segmento, y el aporte total a la variación de la mora.",
+    "La suba de la mora en los últimos cuatro meses se explica principalmente por el segmento **v2** de la dimensión política, que aportó un aumento de 0,039 puntos, seguido por el canal **APP** y los segmentos de mayor antigüedad. Los mayores aportes se deben tanto a cambios en la mezcla de segmentos como a un aumento de la tasa de mora dentro de cada grupo. Algunos de los principales aportes al aumento total son:\n- **v2** (política): +0,039\n- **APP** (canal de originación): +0,025\n- **3. 7+ meses** (antigüedad): +0,022\n- **2. 4-6 meses** (antigüedad): +0,014\n- **12 meses** (plazo): +0,013"
+   ],
+   "sql": "SELECT dimension, segmento, participacion_t0, participacion_t1, mora_t0, mora_t1, efecto_mezcla, efecto_tasa, aporte_total\nFROM andes_credito_dev.gold.caso_mora_descomposicion\nWHERE dimension IS NOT NULL AND segmento IS NOT NULL AND mora_t0 IS NOT NULL AND mora_t1 IS NOT NULL\nORDER BY aporte_total DESC",
+   "columnas": [
+    "dimension",
+    "segmento",
+    "participacion_t0",
+    "participacion_t1",
+    "mora_t0",
+    "mora_t1",
+    "efecto_mezcla",
+    "efecto_tasa",
+    "aporte_total"
+   ],
+   "filas": [
+    [
+     "politica",
+     "v2",
+     "0.6578487410",
+     "0.8694131433",
+     "0.0187198948",
+     "0.0586183785",
+     "0.008181",
+     "0.030468",
+     "0.038649"
+    ],
+    [
+     "canal_originacion",
+     "APP",
+     "0.7017394234",
+     "0.7031831481",
+     "0.0589458597",
+     "0.0940504041",
+     "0.000111",
+     "0.024660",
+     "0.024770"
+    ],
+    [
+     "antiguedad",
+     "3. 7+ meses",
+     "0.1492141668",
+     "0.1863400500",
+     "0.1997534839",
+     "0.2804629260",
+     "0.008914",
+     "0.013541",
+     "0.022455"
+    ],
+    [
+     "antiguedad",
+     "2. 4-6 meses",
+     "0.1898394358",
+     "0.2551771471",
+     "0.0821664824",
+     "0.1162033284",
+     "0.006481",
+     "0.007574",
+     "0.014054"
+    ],
+    [
+     "plazo",
+     "12 meses",
+     "0.3793747313",
+     "0.3773914430",
+     "0.0577849101",
+     "0.0919325362",
+     "-0.000149",
+     "0.012921",
+     "0.012773"
+    ],
+    [
+     "banda_score",
+     "2. 540-599",
+     "0.1648723897",
+     "0.1957612392",
+     "0.0634814838",
+     "0.1186919239",
+     "0.002814",
+     "0.009956",
+     "0.012769"
+    ],
+    [
+     "plazo",
+     "18 meses",
+     "0.2645054717",
+     "0.2816524816",
+     "0.0529136351",
+     "0.0877744600",
+     "0.001206",
+     "0.009520",
+     "0.010726"
+    ],
+    [
+     "actividad",
+     "COMERCIO",
+     "0.2979291355",
+     "0.2967578996",
+     "0.0598529433",
+     "0.0938598548",
+     "-0.000090",
+     "0.010112",
+     "0.010022"
+    ],
+    [
+     "banda_score",
+     "3. 600-659",
+     "0.2945038058",
+     "0.2832157635",
+     "0.0788315425",
+     "0.1133459572",
+     "-0.001085",
+     "0.009970",
+     "0.008885"
+    ],
+    [
+     "actividad",
+     "SERVICIOS",
+     "0.2154523349",
+     "0.2195503932",
+     "0.0559425272",
+     "0.0906077744",
+     "0.000301",
+     "0.007540",
+     "0.007840"
+    ],
+    [
+     "actividad",
+     "OFICIOS",
+     "0.1437350368",
+     "0.1430058925",
+     "0.0542611446",
+     "0.0950940121",
+     "-0.000055",
+     "0.005854",
+     "0.005800"
+    ],
+    [
+     "banda_score",
+     "1. <540",
+     "0.0409247998",
+     "0.0534319700",
+     "0.0479011911",
+     "0.1435631575",
+     "0.001198",
+     "0.004513",
+     "0.005711"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿La mora sube por la inflación?",
+   "texto": [
+    "Quieres ver cómo ha cambiado la mora en los últimos 4 meses para cada rubro y comparar ese cambio con la actividad económica promedio del rubro en los últimos 6 meses.",
+    "¿Preferirías comparar el cambio de mora y la actividad económica en otro periodo de tiempo, como 3 o 6 meses en lugar de 4 y 6 meses?",
+    "En los últimos 4 meses, la mora aumentó en todos los rubros, mientras que la actividad real promedio fue negativa en la mayoría, pero positiva en Gastronomía. Ejemplos de rubros con mayor suba de mora incluyen:\n- **Transporte**: +4,4 puntos de mora, actividad real promedio -0,6 %\n- **Oficios**: +4,3 puntos de mora, actividad real promedio -0,5 %\n- **Servicios**: +3,6 puntos de mora, actividad real promedio casi nula\n- **Comercio**: +3,5 puntos de mora, actividad real promedio -1,8 %\n- **Gastronomía**: +3,2 puntos de mora, actividad real promedio +2,4 %\nEsto muestra que la suba de mora coincide con una caída de actividad en la mayoría de los rubros, pero también sube en rubros donde la actividad mejora, por lo que la economía no explica toda la diferencia."
+   ],
+   "sql": "WITH x AS (\n  SELECT rubro, mes, mora, actividad_rubro_yoy FROM andes_credito_dev.gold.caso_mora_vs_macro\n), ult AS (SELECT max(mes) m FROM x WHERE mora IS NOT NULL)\nSELECT rubro,\n       max(CASE WHEN mes = (SELECT m FROM ult) THEN mora END)\n         - max(CASE WHEN mes = add_months((SELECT m FROM ult), -4) THEN mora END) AS cambio_mora_4m,\n       avg(actividad_rubro_yoy) FILTER (WHERE mes > add_months((SELECT m FROM ult), -6)) AS actividad_real_promedio\nFROM x GROUP BY rubro ORDER BY cambio_mora_4m DESC",
+   "columnas": [
+    "rubro",
+    "cambio_mora_4m",
+    "actividad_real_promedio"
+   ],
+   "filas": [
+    [
+     "TRANSPORTE",
+     "0.043717607",
+     "-0.006326572008838738"
+    ],
+    [
+     "OFICIOS",
+     "0.042981466",
+     "-0.005450800068290296"
+    ],
+    [
+     "SERVICIOS",
+     "0.035714996",
+     "-6.31982311843915E-7"
+    ],
+    [
+     "COMERCIO",
+     "0.034533388",
+     "-0.01828632329647492"
+    ],
+    [
+     "GASTRONOMIA",
+     "0.031636735",
+     "0.024258357297765987"
+    ],
+    [
+     "TEXTIL",
+     "0.023635711",
+     "-0.028813582525833714"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  },
+  {
+   "pregunta": "¿Cuál es la mora de cobranzas?",
+   "texto": [
+    "Entiendo que quieres conocer la mora de cobranzas más reciente, que se mide como el saldo con más de 30 días de atraso según la definición oficial, junto con el saldo con 1 día de atraso que representa la mora según cobranzas, además de la cantidad de casos con 30 días de atraso y el saldo con 90 días de atraso.",
+    "Para el cierre del 28/11/2026, la **mora de cobranzas** (saldo con 1 o más días de atraso) es **13,2 %**. La mora oficial de Riesgo (saldo con más de 30 días de atraso) es **9,2 %**. Ambas cifras corresponden al stock de cartera en esa fecha.",
+    "¿Quieres que te muestre también la evolución histórica de la mora de cobranzas y la mora oficial para comparar tendencias?"
+   ],
+   "sql": "SELECT snapshot_date, oficial_saldo_30, saldo_1_dia AS mora_cobranzas_1_dia, cantidad_30, saldo_90\nFROM andes_credito_dev.gold.caso_definiciones_mora ORDER BY snapshot_date DESC LIMIT 1",
+   "columnas": [
+    "snapshot_date",
+    "oficial_saldo_30",
+    "mora_cobranzas_1_dia",
+    "cantidad_30",
+    "saldo_90"
+   ],
+   "filas": [
+    [
+     "2026-11-28",
+     "0.0923691934",
+     "0.1316035716",
+     "0.10345120466577956",
+     "0.0607274813"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  }
+ ]
+}

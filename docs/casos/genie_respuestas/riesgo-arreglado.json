@@ -1,0 +1,29 @@
+{
+ "agente": "AndesCrédito · Riesgo",
+ "fecha": "2026-11-28T21:19:42.634382+00:00",
+ "respuestas": [
+  {
+   "pregunta": "¿Cuál es la mora?",
+   "texto": [
+    "Entiendo que quieres conocer la mora oficial más reciente disponible.",
+    "La **mora** al cierre del 28/11/2026 es **9,2%** sobre el saldo de capital total, según la definición oficial de Riesgo. El saldo en mora es **$965.216.134,73** y el saldo de capital total es **$10.449.545.988,68**. Este valor refleja la situación más reciente disponible."
+   ],
+   "sql": "SELECT `Fecha de corte`, MEASURE(`Mora`) AS mora, MEASURE(`Saldo en mora`) AS saldo_en_mora, MEASURE(`Saldo de capital`) AS saldo\nFROM andes_credito_dev.gold.mv_cartera\nWHERE `Fecha de corte` = (SELECT max(`Fecha de corte`) FROM andes_credito_dev.gold.mv_cartera)\nGROUP BY ALL",
+   "columnas": [
+    "Fecha de corte",
+    "mora",
+    "saldo_en_mora",
+    "saldo"
+   ],
+   "filas": [
+    [
+     "2026-11-28",
+     "0.0923691934",
+     "965216134.73",
+     "10449545988.68"
+    ]
+   ],
+   "estado": "MessageStatus.COMPLETED"
+  }
+ ]
+}

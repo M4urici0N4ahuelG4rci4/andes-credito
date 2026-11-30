@@ -1,0 +1,1368 @@
+{
+ "generado": "2026-11-28",
+ "caso1": {
+  "t0": "2026-07-31",
+  "t1": "2026-11-28",
+  "mora_t0": 5.79,
+  "mora_t1": 9.24,
+  "dimensiones": {
+   "actividad": {
+    "efecto_mezcla_pp": -0.0,
+    "efecto_tasa_pp": 3.45,
+    "segmentos": [
+     {
+      "segmento": "COMERCIO",
+      "part_t0": 29.8,
+      "part_t1": 29.7,
+      "mora_t0": 6.0,
+      "mora_t1": 9.4,
+      "aporte_pp": 1.0
+     },
+     {
+      "segmento": "SERVICIOS",
+      "part_t0": 21.5,
+      "part_t1": 22.0,
+      "mora_t0": 5.6,
+      "mora_t1": 9.1,
+      "aporte_pp": 0.78
+     },
+     {
+      "segmento": "OFICIOS",
+      "part_t0": 14.4,
+      "part_t1": 14.3,
+      "mora_t0": 5.4,
+      "mora_t1": 9.5,
+      "aporte_pp": 0.58
+     },
+     {
+      "segmento": "GASTRONOMIA",
+      "part_t0": 18.0,
+      "part_t1": 18.0,
+      "mora_t0": 5.4,
+      "mora_t1": 8.5,
+      "aporte_pp": 0.56
+     },
+     {
+      "segmento": "TRANSPORTE",
+      "part_t0": 8.2,
+      "part_t1": 8.2,
+      "mora_t0": 6.3,
+      "mora_t1": 10.3,
+      "aporte_pp": 0.33
+     },
+     {
+      "segmento": "TEXTIL",
+      "part_t0": 8.1,
+      "part_t1": 7.9,
+      "mora_t0": 6.5,
+      "mora_t1": 9.2,
+      "aporte_pp": 0.2
+     }
+    ]
+   },
+   "antiguedad": {
+    "efecto_mezcla_pp": 1.35,
+    "efecto_tasa_pp": 2.1,
+    "segmentos": [
+     {
+      "segmento": "3. 7+ meses",
+      "part_t0": 14.9,
+      "part_t1": 18.6,
+      "mora_t0": 20.0,
+      "mora_t1": 28.0,
+      "aporte_pp": 2.25
+     },
+     {
+      "segmento": "2. 4-6 meses",
+      "part_t0": 19.0,
+      "part_t1": 25.5,
+      "mora_t0": 8.2,
+      "mora_t1": 11.6,
+      "aporte_pp": 1.41
+     },
+     {
+      "segmento": "1. 0-3 meses",
+      "part_t0": 66.1,
+      "part_t1": 55.8,
+      "mora_t0": 1.9,
+      "mora_t1": 1.9,
+      "aporte_pp": -0.2
+     }
+    ]
+   },
+   "banda_score": {
+    "efecto_mezcla_pp": 0.13,
+    "efecto_tasa_pp": 3.32,
+    "segmentos": [
+     {
+      "segmento": "2. 540-599",
+      "part_t0": 16.5,
+      "part_t1": 19.6,
+      "mora_t0": 6.3,
+      "mora_t1": 11.9,
+      "aporte_pp": 1.28
+     },
+     {
+      "segmento": "3. 600-659",
+      "part_t0": 29.5,
+      "part_t1": 28.3,
+      "mora_t0": 7.9,
+      "mora_t1": 11.3,
+      "aporte_pp": 0.89
+     },
+     {
+      "segmento": "1. <540",
+      "part_t0": 4.1,
+      "part_t1": 5.3,
+      "mora_t0": 4.8,
+      "mora_t1": 14.4,
+      "aporte_pp": 0.57
+     },
+     {
+      "segmento": "4. 660-719",
+      "part_t0": 26.8,
+      "part_t1": 25.5,
+      "mora_t0": 5.2,
+      "mora_t1": 7.4,
+      "aporte_pp": 0.49
+     },
+     {
+      "segmento": "5. 720+",
+      "part_t0": 23.1,
+      "part_t1": 21.3,
+      "mora_t0": 3.6,
+      "mora_t1": 4.9,
+      "aporte_pp": 0.22
+     }
+    ]
+   },
+   "canal_originacion": {
+    "efecto_mezcla_pp": 0.0,
+    "efecto_tasa_pp": 3.45,
+    "segmentos": [
+     {
+      "segmento": "APP",
+      "part_t0": 70.2,
+      "part_t1": 70.3,
+      "mora_t0": 5.9,
+      "mora_t1": 9.4,
+      "aporte_pp": 2.48
+     },
+     {
+      "segmento": "REFERIDO",
+      "part_t0": 17.6,
+      "part_t1": 17.5,
+      "mora_t0": 5.0,
+      "mora_t1": 8.2,
+      "aporte_pp": 0.56
+     },
+     {
+      "segmento": "PARTNER",
+      "part_t0": 12.2,
+      "part_t1": 12.2,
+      "mora_t0": 6.4,
+      "mora_t1": 9.8,
+      "aporte_pp": 0.41
+     }
+    ]
+   },
+   "canal_y_banco": {
+    "efecto_mezcla_pp": -0.0,
+    "efecto_tasa_pp": 3.45,
+    "segmentos": [
+     {
+      "segmento": "DEBITO_AUTOMATICO · Banco Austral",
+      "part_t0": 18.6,
+      "part_t1": 18.3,
+      "mora_t0": 5.9,
+      "mora_t1": 9.0,
+      "aporte_pp": 0.55
+     },
+     {
+      "segmento": "DEBITO_AUTOMATICO · Banco del Plata",
+      "part_t0": 14.4,
+      "part_t1": 14.7,
+      "mora_t0": 5.1,
+      "mora_t1": 8.5,
+      "aporte_pp": 0.52
+     },
+     {
+      "segmento": "DEBITO_AUTOMATICO · Billetera Ñandú",
+      "part_t0": 12.6,
+      "part_t1": 12.7,
+      "mora_t0": 6.1,
+      "mora_t1": 9.7,
+      "aporte_pp": 0.47
+     },
+     {
+      "segmento": "DEBITO_AUTOMATICO · Banco Pampa",
+      "part_t0": 13.6,
+      "part_t1": 13.6,
+      "mora_t0": 6.1,
+      "mora_t1": 9.6,
+      "aporte_pp": 0.47
+     },
+     {
+      "segmento": "TRANSFERENCIA · Banco Austral",
+      "part_t0": 9.3,
+      "part_t1": 8.9,
+      "mora_t0": 5.8,
+      "mora_t1": 10.6,
+      "aporte_pp": 0.41
+     },
+     {
+      "segmento": "DEBITO_AUTOMATICO · Banco Cuyo",
+      "part_t0": 8.7,
+      "part_t1": 8.7,
+      "mora_t0": 6.0,
+      "mora_t1": 9.3,
+      "aporte_pp": 0.29
+     },
+     {
+      "segmento": "TRANSFERENCIA · Banco del Plata",
+      "part_t0": 6.8,
+      "part_t1": 7.0,
+      "mora_t0": 5.4,
+      "mora_t1": 8.4,
+      "aporte_pp": 0.21
+     },
+     {
+      "segmento": "TRANSFERENCIA · Banco Cuyo",
+      "part_t0": 4.2,
+      "part_t1": 4.3,
+      "mora_t0": 5.7,
+      "mora_t1": 9.9,
+      "aporte_pp": 0.19
+     },
+     {
+      "segmento": "TRANSFERENCIA · Billetera Ñandú",
+      "part_t0": 5.7,
+      "part_t1": 5.7,
+      "mora_t0": 6.0,
+      "mora_t1": 9.1,
+      "aporte_pp": 0.18
+     },
+     {
+      "segmento": "TRANSFERENCIA · Banco Pampa",
+      "part_t0": 6.1,
+      "part_t1": 6.0,
+      "mora_t0": 5.5,
+      "mora_t1": 8.4,
+      "aporte_pp": 0.16
+     }
+    ]
+   },
+   "plazo": {
+    "efecto_mezcla_pp": -0.01,
+    "efecto_tasa_pp": 3.46,
+    "segmentos": [
+     {
+      "segmento": "12 meses",
+      "part_t0": 37.9,
+      "part_t1": 37.7,
+      "mora_t0": 5.8,
+      "mora_t1": 9.2,
+      "aporte_pp": 1.28
+     },
+     {
+      "segmento": "18 meses",
+      "part_t0": 26.5,
+      "part_t1": 28.2,
+      "mora_t0": 5.3,
+      "mora_t1": 8.8,
+      "aporte_pp": 1.07
+     },
+     {
+      "segmento": "6 meses",
+      "part_t0": 17.4,
+      "part_t1": 16.6,
+      "mora_t0": 6.2,
+      "mora_t1": 9.9,
+      "aporte_pp": 0.56
+     },
+     {
+      "segmento": "9 meses",
+      "part_t0": 18.2,
+      "part_t1": 17.5,
+      "mora_t0": 6.1,
+      "mora_t1": 9.5,
+      "aporte_pp": 0.54
+     }
+    ]
+   },
+   "politica": {
+    "efecto_mezcla_pp": -3.95,
+    "efecto_tasa_pp": 7.39,
+    "segmentos": [
+     {
+      "segmento": "v2",
+      "part_t0": 65.8,
+      "part_t1": 86.9,
+      "mora_t0": 1.9,
+      "mora_t1": 5.9,
+      "aporte_pp": 3.86
+     },
+     {
+      "segmento": "v1",
+      "part_t0": 34.2,
+      "part_t1": 13.1,
+      "mora_t0": 13.3,
+      "mora_t1": 31.7,
+      "aporte_pp": -0.42
+     }
+    ]
+   }
+  }
+ },
+ "caso1_linea_tiempo": {
+  "originacion": [
+   {
+    "cosecha": "2025-08",
+    "prestamos": 1900,
+    "pct_v2": 0.0,
+    "score": 687,
+    "tna": 81.5,
+    "pct_18m": 20.0,
+    "pct_partner": 11.5,
+    "monto": 393094,
+    "no_pago_1ra_partner": 1.4,
+    "no_pago_1ra_resto": 0.9
+   },
+   {
+    "cosecha": "2025-09",
+    "prestamos": 1930,
+    "pct_v2": 0.0,
+    "score": 687,
+    "tna": 81.6,
+    "pct_18m": 21.0,
+    "pct_partner": 12.4,
+    "monto": 385312,
+    "no_pago_1ra_partner": 1.7,
+    "no_pago_1ra_resto": 1.1
+   },
+   {
+    "cosecha": "2025-10",
+    "prestamos": 2090,
+    "pct_v2": 0.0,
+    "score": 685,
+    "tna": 81.8,
+    "pct_18m": 20.6,
+    "pct_partner": 11.8,
+    "monto": 392022,
+    "no_pago_1ra_partner": 0.4,
+    "no_pago_1ra_resto": 1.4
+   },
+   {
+    "cosecha": "2025-11",
+    "prestamos": 2094,
+    "pct_v2": 0.0,
+    "score": 688,
+    "tna": 81.4,
+    "pct_18m": 20.2,
+    "pct_partner": 12.5,
+    "monto": 392762,
+    "no_pago_1ra_partner": 2.7,
+    "no_pago_1ra_resto": 0.9
+   },
+   {
+    "cosecha": "2025-12",
+    "prestamos": 2224,
+    "pct_v2": 0.0,
+    "score": 686,
+    "tna": 81.6,
+    "pct_18m": 19.6,
+    "pct_partner": 12.2,
+    "monto": 399767,
+    "no_pago_1ra_partner": 1.5,
+    "no_pago_1ra_resto": 1.1
+   },
+   {
+    "cosecha": "2026-01",
+    "prestamos": 2304,
+    "pct_v2": 0.0,
+    "score": 686,
+    "tna": 81.7,
+    "pct_18m": 19.6,
+    "pct_partner": 12.7,
+    "monto": 389887,
+    "no_pago_1ra_partner": 2.4,
+    "no_pago_1ra_resto": 1.6
+   },
+   {
+    "cosecha": "2026-02",
+    "prestamos": 2127,
+    "pct_v2": 0.0,
+    "score": 685,
+    "tna": 81.7,
+    "pct_18m": 20.6,
+    "pct_partner": 11.3,
+    "monto": 383369,
+    "no_pago_1ra_partner": 1.7,
+    "no_pago_1ra_resto": 1.3
+   },
+   {
+    "cosecha": "2026-03",
+    "prestamos": 2398,
+    "pct_v2": 0.0,
+    "score": 685,
+    "tna": 81.7,
+    "pct_18m": 20.0,
+    "pct_partner": 13.1,
+    "monto": 391721,
+    "no_pago_1ra_partner": 1.0,
+    "no_pago_1ra_resto": 1.6
+   },
+   {
+    "cosecha": "2026-04",
+    "prestamos": 3182,
+    "pct_v2": 97.2,
+    "score": 657,
+    "tna": 84.3,
+    "pct_18m": 19.7,
+    "pct_partner": 11.9,
+    "monto": 442172,
+    "no_pago_1ra_partner": 3.7,
+    "no_pago_1ra_resto": 1.9
+   },
+   {
+    "cosecha": "2026-05",
+    "prestamos": 3381,
+    "pct_v2": 100.0,
+    "score": 655,
+    "tna": 84.4,
+    "pct_18m": 19.7,
+    "pct_partner": 12.6,
+    "monto": 444275,
+    "no_pago_1ra_partner": 3.0,
+    "no_pago_1ra_resto": 2.6
+   },
+   {
+    "cosecha": "2026-06",
+    "prestamos": 3378,
+    "pct_v2": 100.0,
+    "score": 653,
+    "tna": 84.6,
+    "pct_18m": 21.0,
+    "pct_partner": 11.8,
+    "monto": 435829,
+    "no_pago_1ra_partner": 2.3,
+    "no_pago_1ra_resto": 1.5
+   },
+   {
+    "cosecha": "2026-07",
+    "prestamos": 3592,
+    "pct_v2": 100.0,
+    "score": 657,
+    "tna": 84.3,
+    "pct_18m": 20.2,
+    "pct_partner": 11.6,
+    "monto": 434935,
+    "no_pago_1ra_partner": 2.4,
+    "no_pago_1ra_resto": 2.5
+   },
+   {
+    "cosecha": "2026-08",
+    "prestamos": 3650,
+    "pct_v2": 100.0,
+    "score": 656,
+    "tna": 84.4,
+    "pct_18m": 19.5,
+    "pct_partner": 12.6,
+    "monto": 440888,
+    "no_pago_1ra_partner": 2.6,
+    "no_pago_1ra_resto": 2.8
+   },
+   {
+    "cosecha": "2026-09",
+    "prestamos": 3665,
+    "pct_v2": 100.0,
+    "score": 656,
+    "tna": 84.4,
+    "pct_18m": 21.0,
+    "pct_partner": 11.4,
+    "monto": 446488,
+    "no_pago_1ra_partner": 2.1,
+    "no_pago_1ra_resto": 2.4
+   },
+   {
+    "cosecha": "2026-10",
+    "prestamos": 3834,
+    "pct_v2": 100.0,
+    "score": 652,
+    "tna": 84.8,
+    "pct_18m": 19.8,
+    "pct_partner": 11.4,
+    "monto": 444769,
+    "no_pago_1ra_partner": NaN,
+    "no_pago_1ra_resto": NaN
+   },
+   {
+    "cosecha": "2026-11",
+    "prestamos": 3797,
+    "pct_v2": 100.0,
+    "score": 654,
+    "tna": 84.5,
+    "pct_18m": 20.6,
+    "pct_partner": 12.8,
+    "monto": 441471,
+    "no_pago_1ra_partner": NaN,
+    "no_pago_1ra_resto": NaN
+   }
+  ],
+  "cobranza": [
+   {
+    "mes": "2025-09",
+    "gestiones": 186,
+    "gestiones_por_prestamo_en_atraso": 3.96,
+    "pct_promesas": 51.1,
+    "cura_1_30": 59.2,
+    "cura_31_60": NaN
+   },
+   {
+    "mes": "2025-10",
+    "gestiones": 730,
+    "gestiones_por_prestamo_en_atraso": 4.8,
+    "pct_promesas": 44.7,
+    "cura_1_30": 51.1,
+    "cura_31_60": 30.4
+   },
+   {
+    "mes": "2025-11",
+    "gestiones": 1326,
+    "gestiones_por_prestamo_en_atraso": 4.97,
+    "pct_promesas": 42.1,
+    "cura_1_30": 54.6,
+    "cura_31_60": 14.8
+   },
+   {
+    "mes": "2025-12",
+    "gestiones": 2099,
+    "gestiones_por_prestamo_en_atraso": 5.03,
+    "pct_promesas": 39.0,
+    "cura_1_30": 47.3,
+    "cura_31_60": 17.1
+   },
+   {
+    "mes": "2026-01",
+    "gestiones": 3043,
+    "gestiones_por_prestamo_en_atraso": 5.0,
+    "pct_promesas": 37.2,
+    "cura_1_30": 54.4,
+    "cura_31_60": 16.0
+   },
+   {
+    "mes": "2026-02",
+    "gestiones": 1710,
+    "gestiones_por_prestamo_en_atraso": 2.23,
+    "pct_promesas": 37.4,
+    "cura_1_30": 50.9,
+    "cura_31_60": 14.1
+   },
+   {
+    "mes": "2026-03",
+    "gestiones": 2181,
+    "gestiones_por_prestamo_en_atraso": 2.12,
+    "pct_promesas": 37.9,
+    "cura_1_30": 49.9,
+    "cura_31_60": 12.4
+   },
+   {
+    "mes": "2026-04",
+    "gestiones": 2319,
+    "gestiones_por_prestamo_en_atraso": 1.82,
+    "pct_promesas": 36.0,
+    "cura_1_30": 46.8,
+    "cura_31_60": 12.2
+   },
+   {
+    "mes": "2026-05",
+    "gestiones": 3070,
+    "gestiones_por_prestamo_en_atraso": 1.88,
+    "pct_promesas": 36.6,
+    "cura_1_30": 44.0,
+    "cura_31_60": 8.4
+   },
+   {
+    "mes": "2026-06",
+    "gestiones": 3567,
+    "gestiones_por_prestamo_en_atraso": 1.78,
+    "pct_promesas": 34.2,
+    "cura_1_30": 45.6,
+    "cura_31_60": 9.1
+   },
+   {
+    "mes": "2026-07",
+    "gestiones": 4461,
+    "gestiones_por_prestamo_en_atraso": 1.81,
+    "pct_promesas": 33.4,
+    "cura_1_30": 45.4,
+    "cura_31_60": 8.8
+   },
+   {
+    "mes": "2026-08",
+    "gestiones": 5164,
+    "gestiones_por_prestamo_en_atraso": 1.75,
+    "pct_promesas": 34.7,
+    "cura_1_30": 39.3,
+    "cura_31_60": 9.9
+   },
+   {
+    "mes": "2026-09",
+    "gestiones": 5749,
+    "gestiones_por_prestamo_en_atraso": 1.65,
+    "pct_promesas": 33.5,
+    "cura_1_30": 44.6,
+    "cura_31_60": 6.6
+   },
+   {
+    "mes": "2026-10",
+    "gestiones": 6850,
+    "gestiones_por_prestamo_en_atraso": 1.67,
+    "pct_promesas": 31.9,
+    "cura_1_30": NaN,
+    "cura_31_60": NaN
+   },
+   {
+    "mes": "2026-11",
+    "gestiones": 7086,
+    "gestiones_por_prestamo_en_atraso": null,
+    "pct_promesas": 31.7,
+    "cura_1_30": NaN,
+    "cura_31_60": NaN
+   }
+  ],
+  "tna_por_banda_rango_2026": {
+   "1. <540": [
+    96.6,
+    96.9
+   ],
+   "2. 540-599": [
+    90.3,
+    92.3
+   ],
+   "3. 600-659": [
+    86.6,
+    86.8
+   ],
+   "4. 660-719": [
+    81.4,
+    81.6
+   ],
+   "5. 720+": [
+    74.0,
+    74.3
+   ]
+  },
+  "cosechas_por_politica": [
+   {
+    "politica": "v1",
+    "mob": 1,
+    "mora30_sobre_originado": 0.0,
+    "cosechas": 9
+   },
+   {
+    "politica": "v1",
+    "mob": 2,
+    "mora30_sobre_originado": 1.57,
+    "cosechas": 9
+   },
+   {
+    "politica": "v1",
+    "mob": 3,
+    "mora30_sobre_originado": 2.68,
+    "cosechas": 9
+   },
+   {
+    "politica": "v1",
+    "mob": 4,
+    "mora30_sobre_originado": 3.85,
+    "cosechas": 9
+   },
+   {
+    "politica": "v1",
+    "mob": 5,
+    "mora30_sobre_originado": 4.5,
+    "cosechas": 9
+   },
+   {
+    "politica": "v1",
+    "mob": 6,
+    "mora30_sobre_originado": 5.14,
+    "cosechas": 9
+   },
+   {
+    "politica": "v1",
+    "mob": 7,
+    "mora30_sobre_originado": 5.63,
+    "cosechas": 8
+   },
+   {
+    "politica": "v2",
+    "mob": 1,
+    "mora30_sobre_originado": 0.0,
+    "cosechas": 6
+   },
+   {
+    "politica": "v2",
+    "mob": 2,
+    "mora30_sobre_originado": 2.5,
+    "cosechas": 5
+   },
+   {
+    "politica": "v2",
+    "mob": 3,
+    "mora30_sobre_originado": 4.28,
+    "cosechas": 4
+   },
+   {
+    "politica": "v2",
+    "mob": 4,
+    "mora30_sobre_originado": 5.8,
+    "cosechas": 3
+   },
+   {
+    "politica": "v2",
+    "mob": 5,
+    "mora30_sobre_originado": 7.21,
+    "cosechas": 2
+   },
+   {
+    "politica": "v2",
+    "mob": 6,
+    "mora30_sobre_originado": 7.5,
+    "cosechas": 1
+   }
+  ],
+  "politica_misma_epoca": [
+   {
+    "grupo": "v2 · score < 580 (solo entra con v2)",
+    "antiguedad": "1. 0-2 meses",
+    "prestamos": 2141,
+    "mora": 0.98,
+    "monto_promedio": 440459,
+    "score_minimo": 500,
+    "monto_maximo": 1198000
+   },
+   {
+    "grupo": "v2 · score < 580 (solo entra con v2)",
+    "antiguedad": "2. 3-4 meses",
+    "prestamos": 1348,
+    "mora": 14.81,
+    "monto_promedio": 445710,
+    "score_minimo": 500,
+    "monto_maximo": 1199000
+   },
+   {
+    "grupo": "v2 · score < 580 (solo entra con v2)",
+    "antiguedad": "3. 5+ meses",
+    "prestamos": 1644,
+    "mora": 29.41,
+    "monto_promedio": 441786,
+    "score_minimo": 500,
+    "monto_maximo": 1199000
+   },
+   {
+    "grupo": "v2 · score >= 580 (también entraba con v1)",
+    "antiguedad": "1. 0-2 meses",
+    "prestamos": 9009,
+    "mora": 0.68,
+    "monto_promedio": 445242,
+    "score_minimo": 580,
+    "monto_maximo": 1199000
+   },
+   {
+    "grupo": "v2 · score >= 580 (también entraba con v1)",
+    "antiguedad": "2. 3-4 meses",
+    "prestamos": 5894,
+    "mora": 5.37,
+    "monto_promedio": 436157,
+    "score_minimo": 580,
+    "monto_maximo": 1199000
+   },
+   {
+    "grupo": "v2 · score >= 580 (también entraba con v1)",
+    "antiguedad": "3. 5+ meses",
+    "prestamos": 6880,
+    "mora": 11.61,
+    "monto_promedio": 440504,
+    "score_minimo": 580,
+    "monto_maximo": 1199000
+   }
+  ],
+  "cura_por_politica": [
+   {
+    "mes": "2025-09",
+    "politica": "v1",
+    "cura_1_30": 59.2,
+    "cura_31_60": null
+   },
+   {
+    "mes": "2025-10",
+    "politica": "v1",
+    "cura_1_30": 51.1,
+    "cura_31_60": 30.4
+   },
+   {
+    "mes": "2025-11",
+    "politica": "v1",
+    "cura_1_30": 54.6,
+    "cura_31_60": 14.8
+   },
+   {
+    "mes": "2025-12",
+    "politica": "v1",
+    "cura_1_30": 47.3,
+    "cura_31_60": 17.1
+   },
+   {
+    "mes": "2026-01",
+    "politica": "v1",
+    "cura_1_30": 55.0,
+    "cura_31_60": 16.0
+   },
+   {
+    "mes": "2026-02",
+    "politica": "v1",
+    "cura_1_30": 52.4,
+    "cura_31_60": 15.0
+   },
+   {
+    "mes": "2026-03",
+    "politica": "v1",
+    "cura_1_30": 51.2,
+    "cura_31_60": 13.1
+   },
+   {
+    "mes": "2026-04",
+    "politica": "v1",
+    "cura_1_30": 48.5,
+    "cura_31_60": 12.5
+   },
+   {
+    "mes": "2026-05",
+    "politica": "v1",
+    "cura_1_30": 47.2,
+    "cura_31_60": 10.0
+   },
+   {
+    "mes": "2026-06",
+    "politica": "v1",
+    "cura_1_30": 48.9,
+    "cura_31_60": 10.2
+   },
+   {
+    "mes": "2026-07",
+    "politica": "v1",
+    "cura_1_30": 45.1,
+    "cura_31_60": 14.8
+   },
+   {
+    "mes": "2026-08",
+    "politica": "v1",
+    "cura_1_30": 47.9,
+    "cura_31_60": 8.9
+   },
+   {
+    "mes": "2026-09",
+    "politica": "v1",
+    "cura_1_30": 51.0,
+    "cura_31_60": 5.5
+   },
+   {
+    "mes": "2026-04",
+    "politica": "v2",
+    "cura_1_30": null,
+    "cura_31_60": null
+   },
+   {
+    "mes": "2026-05",
+    "politica": "v2",
+    "cura_1_30": 40.3,
+    "cura_31_60": null
+   },
+   {
+    "mes": "2026-06",
+    "politica": "v2",
+    "cura_1_30": 44.3,
+    "cura_31_60": 8.0
+   },
+   {
+    "mes": "2026-07",
+    "politica": "v2",
+    "cura_1_30": 47.6,
+    "cura_31_60": 5.6
+   },
+   {
+    "mes": "2026-08",
+    "politica": "v2",
+    "cura_1_30": 37.9,
+    "cura_31_60": 11.9
+   },
+   {
+    "mes": "2026-09",
+    "politica": "v2",
+    "cura_1_30": 45.0,
+    "cura_31_60": 8.1
+   }
+  ]
+ },
+ "caso2": {
+  "fecha": "2026-11-28",
+  "oficial_saldo_30": 9.2,
+  "cantidad_30": 10.3,
+  "saldo_1_dia": 13.2,
+  "saldo_90": 6.1,
+  "saldo_30_sin_castigados": 6.6
+ },
+ "caso3": [
+  {
+   "banda": "1. <540",
+   "prestamos": 803,
+   "tna": 96.7,
+   "default_temprano": 16.4,
+   "pd_vida": 26.3,
+   "ingreso_interes": 43.3,
+   "perdida_esperada": 22.4,
+   "costo_fondeo": 10.0,
+   "badlar_real": 22.4,
+   "margen": -0.5
+  },
+  {
+   "banda": "2. 540-599",
+   "prestamos": 4044,
+   "tna": 91.6,
+   "default_temprano": 10.2,
+   "pd_vida": 16.3,
+   "ingreso_interes": 41.8,
+   "perdida_esperada": 13.9,
+   "costo_fondeo": 10.2,
+   "badlar_real": 22.4,
+   "margen": 10.8
+  },
+  {
+   "banda": "3. 600-659",
+   "prestamos": 9182,
+   "tna": 86.7,
+   "default_temprano": 7.0,
+   "pd_vida": 11.2,
+   "ingreso_interes": 40.2,
+   "perdida_esperada": 9.5,
+   "costo_fondeo": 10.4,
+   "badlar_real": 22.4,
+   "margen": 15.8
+  },
+  {
+   "banda": "4. 660-719",
+   "prestamos": 8719,
+   "tna": 81.5,
+   "default_temprano": 4.8,
+   "pd_vida": 7.6,
+   "ingreso_interes": 37.6,
+   "perdida_esperada": 6.5,
+   "costo_fondeo": 10.4,
+   "badlar_real": 22.4,
+   "margen": 17.9
+  },
+  {
+   "banda": "5. 720+",
+   "prestamos": 7852,
+   "tna": 74.0,
+   "default_temprano": 3.2,
+   "pd_vida": 5.2,
+   "ingreso_interes": 34.2,
+   "perdida_esperada": 4.4,
+   "costo_fondeo": 10.4,
+   "badlar_real": 22.4,
+   "margen": 17.7
+  }
+ ],
+ "caso4": {
+  "por_banco": [
+   {
+    "banco": "Banco Austral",
+    "intentos": 37237,
+    "tasa_error_banco": 0.0,
+    "tasa_sin_fondos": 4.87
+   },
+   {
+    "banco": "Banco Cuyo",
+    "intentos": 17655,
+    "tasa_error_banco": 0.0,
+    "tasa_sin_fondos": 5.14
+   },
+   {
+    "banco": "Banco Pampa",
+    "intentos": 27758,
+    "tasa_error_banco": 0.0,
+    "tasa_sin_fondos": 4.75
+   },
+   {
+    "banco": "Banco del Plata",
+    "intentos": 29177,
+    "tasa_error_banco": 0.0,
+    "tasa_sin_fondos": 4.49
+   },
+   {
+    "banco": "Billetera Ñandú",
+    "intentos": 25572,
+    "tasa_error_banco": 0.0,
+    "tasa_sin_fondos": 4.84
+   }
+  ],
+  "recupero_30d": [
+   {
+    "banco": "Banco Pampa",
+    "error_banco": NaN,
+    "sin_fondos": 2.6
+   },
+   {
+    "banco": "Banco del Plata",
+    "error_banco": NaN,
+    "sin_fondos": 1.6
+   },
+   {
+    "banco": "Billetera Ñandú",
+    "error_banco": NaN,
+    "sin_fondos": 1.8
+   },
+   {
+    "banco": "Banco Cuyo",
+    "error_banco": NaN,
+    "sin_fondos": 2.3
+   },
+   {
+    "banco": "Banco Austral",
+    "error_banco": NaN,
+    "sin_fondos": 2.6
+   }
+  ],
+  "mensual_error_banco": {}
+ },
+ "caso5": {
+  "ingenuo": [
+   {
+    "resultado": "PROMESA",
+    "n": 17015,
+    "pago_15d": 48.0
+   },
+   {
+    "resultado": "YA_PAGO",
+    "n": 1359,
+    "pago_15d": 25.0
+   },
+   {
+    "resultado": "NO_CONTESTA",
+    "n": 20377,
+    "pago_15d": 24.5
+   },
+   {
+    "resultado": "RECHAZA",
+    "n": 7783,
+    "pago_15d": 24.3
+   },
+   {
+    "resultado": "NUMERO_ERRONEO",
+    "n": 2241,
+    "pago_15d": 24.0
+   }
+  ],
+  "por_tramo": [
+   {
+    "tramo": "01-15",
+    "resultado": "NO_CONTESTA",
+    "n": 5454,
+    "pago_15d": 38.6
+   },
+   {
+    "tramo": "01-15",
+    "resultado": "PROMESA",
+    "n": 7410,
+    "pago_15d": 73.0
+   },
+   {
+    "tramo": "01-15",
+    "resultado": "RECHAZA",
+    "n": 2042,
+    "pago_15d": 38.5
+   },
+   {
+    "tramo": "16-30",
+    "resultado": "NO_CONTESTA",
+    "n": 2966,
+    "pago_15d": 46.9
+   },
+   {
+    "tramo": "16-30",
+    "resultado": "PROMESA",
+    "n": 2328,
+    "pago_15d": 58.6
+   },
+   {
+    "tramo": "16-30",
+    "resultado": "RECHAZA",
+    "n": 1170,
+    "pago_15d": 46.3
+   },
+   {
+    "tramo": "31-60",
+    "resultado": "NO_CONTESTA",
+    "n": 3699,
+    "pago_15d": 18.8
+   },
+   {
+    "tramo": "31-60",
+    "resultado": "PROMESA",
+    "n": 2552,
+    "pago_15d": 35.0
+   },
+   {
+    "tramo": "31-60",
+    "resultado": "RECHAZA",
+    "n": 1349,
+    "pago_15d": 19.3
+   },
+   {
+    "tramo": "61+",
+    "resultado": "NO_CONTESTA",
+    "n": 8258,
+    "pago_15d": 9.8
+   },
+   {
+    "tramo": "61+",
+    "resultado": "PROMESA",
+    "n": 4725,
+    "pago_15d": 10.6
+   },
+   {
+    "tramo": "61+",
+    "resultado": "RECHAZA",
+    "n": 3222,
+    "pago_15d": 9.4
+   }
+  ]
+ },
+ "caso6": {
+  "saldo_por_bucket": {
+   "AL_DIA": 9074.3,
+   "1-30": 410.0,
+   "31-60": 182.6,
+   "61-90": 148.1,
+   "90+": 634.6
+  },
+  "pd_90_6m": {
+   "AL_DIA": 6.0,
+   "1-30": 49.7,
+   "31-60": 91.0,
+   "61-90": 99.2
+  },
+  "perdida_esperada_millones": 1444.0,
+  "saldo_total_millones": 10449.5,
+  "perdida_sobre_saldo": 13.8,
+  "matriz": {
+   "AL_DIA": {
+    "AL_DIA": 94.5,
+    "1-30": 4.2,
+    "31-60": 0.1,
+    "61-90": 0.0,
+    "CANCELADO": 1.1
+   },
+   "1-30": {
+    "AL_DIA": 43.0,
+    "1-30": 6.1,
+    "31-60": 48.8,
+    "61-90": 0.6,
+    "CANCELADO": 1.4
+   },
+   "31-60": {
+    "AL_DIA": 7.0,
+    "1-30": 1.3,
+    "31-60": 0.7,
+    "61-90": 88.5,
+    "90+": 1.6,
+    "CANCELADO": 0.9
+   },
+   "61-90": {
+    "AL_DIA": 0.8,
+    "90+": 99.2,
+    "CANCELADO": 0.0
+   },
+   "90+": {
+    "90+": 100.0
+   }
+  }
+ },
+ "caso7": {
+  "deciles_recupero": [
+   {
+    "decil": 1,
+    "n": 1217,
+    "pago_30d": 54.4,
+    "cobrado_millones": 126.4
+   },
+   {
+    "decil": 2,
+    "n": 1214,
+    "pago_30d": 56.2,
+    "cobrado_millones": 95.8
+   },
+   {
+    "decil": 3,
+    "n": 1213,
+    "pago_30d": 60.0,
+    "cobrado_millones": 81.3
+   },
+   {
+    "decil": 4,
+    "n": 1212,
+    "pago_30d": 54.8,
+    "cobrado_millones": 60.7
+   },
+   {
+    "decil": 5,
+    "n": 1208,
+    "pago_30d": 56.4,
+    "cobrado_millones": 52.5
+   },
+   {
+    "decil": 6,
+    "n": 1208,
+    "pago_30d": 54.0,
+    "cobrado_millones": 48.9
+   },
+   {
+    "decil": 7,
+    "n": 1207,
+    "pago_30d": 56.8,
+    "cobrado_millones": 39.0
+   },
+   {
+    "decil": 8,
+    "n": 1207,
+    "pago_30d": 56.9,
+    "cobrado_millones": 34.2
+   },
+   {
+    "decil": 9,
+    "n": 1206,
+    "pago_30d": 56.4,
+    "cobrado_millones": 29.0
+   },
+   {
+    "decil": 10,
+    "n": 1206,
+    "pago_30d": 52.7,
+    "cobrado_millones": 23.3
+   }
+  ],
+  "deciles_probabilidad": [
+   {
+    "decil": 1,
+    "pago_30d": 77.8
+   },
+   {
+    "decil": 2,
+    "pago_30d": 72.7
+   },
+   {
+    "decil": 3,
+    "pago_30d": 67.3
+   },
+   {
+    "decil": 4,
+    "pago_30d": 67.7
+   },
+   {
+    "decil": 5,
+    "pago_30d": 66.5
+   },
+   {
+    "decil": 6,
+    "pago_30d": 55.3
+   },
+   {
+    "decil": 7,
+    "pago_30d": 47.5
+   },
+   {
+    "decil": 8,
+    "pago_30d": 30.8
+   },
+   {
+    "decil": 9,
+    "pago_30d": 56.8
+   },
+   {
+    "decil": 10,
+    "pago_30d": 15.8
+   }
+  ],
+  "top20_porcentaje_del_cobro": 37.6,
+  "tasa_pago_promedio": 55.8,
+  "pago_decil1_prob": 77.8,
+  "pago_decil10_prob": 15.8
+ },
+ "caso8": {
+  "ultimo_dato_macro": "2026-08-01",
+  "corr_mora_vs_actividad_hace_2m": -0.28,
+  "corr_mora_vs_salario_real_hace_2m": -0.57,
+  "por_rubro": {
+   "COMERCIO": {
+    "mora_ultima": 8.4,
+    "actividad_ultima": -3.5
+   },
+   "GASTRONOMIA": {
+    "mora_ultima": 7.7,
+    "actividad_ultima": 3.1
+   },
+   "OFICIOS": {
+    "mora_ultima": 8.7,
+    "actividad_ultima": -2.5
+   },
+   "SERVICIOS": {
+    "mora_ultima": 8.5,
+    "actividad_ultima": -1.7
+   },
+   "TEXTIL": {
+    "mora_ultima": 8.6,
+    "actividad_ultima": -3.2
+   },
+   "TRANSPORTE": {
+    "mora_ultima": 9.6,
+    "actividad_ultima": -2.9
+   }
+  },
+  "entre_rubros": [
+   {
+    "rubro": "COMERCIO",
+    "delta_mora_pp": 3.45,
+    "actividad_promedio": -1.8
+   },
+   {
+    "rubro": "GASTRONOMIA",
+    "delta_mora_pp": 3.16,
+    "actividad_promedio": 2.4
+   },
+   {
+    "rubro": "OFICIOS",
+    "delta_mora_pp": 4.3,
+    "actividad_promedio": -0.5
+   },
+   {
+    "rubro": "SERVICIOS",
+    "delta_mora_pp": 3.57,
+    "actividad_promedio": -0.0
+   },
+   {
+    "rubro": "TEXTIL",
+    "delta_mora_pp": 2.36,
+    "actividad_promedio": -2.9
+   },
+   {
+    "rubro": "TRANSPORTE",
+    "delta_mora_pp": 4.37,
+    "actividad_promedio": -0.6
+   }
+  ],
+  "corr_entre_rubros": 0.25
+ }
+}

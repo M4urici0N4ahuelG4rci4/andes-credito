@@ -1,0 +1,38 @@
+{
+ "t0": "2026-07-31",
+ "t1": "2026-11-27",
+ "escala": 0.5,
+ "variantes": {
+  "escenario real": {
+   "mora_t0": 5.44,
+   "mora_t1": 9.18,
+   "suba_pp": 3.74
+  },
+  "sin recorte_cobranzas": {
+   "mora_t0": 5.12,
+   "mora_t1": 8.28,
+   "suba_pp": 3.16
+  },
+  "sin politica_laxa": {
+   "mora_t0": 5.97,
+   "mora_t1": 8.53,
+   "suba_pp": 2.56
+  },
+  "sin causas internas (solo economía)": {
+   "mora_t0": 5.6,
+   "mora_t1": 7.91,
+   "suba_pp": 2.31
+  },
+  "sin economía real (macro neutra)": {
+   "mora_t0": 5.18,
+   "mora_t1": 8.76,
+   "suba_pp": 3.58
+  }
+ },
+ "aporte_a_la_mora_de_hoy_pp": {
+  "recorte_cobranzas": 0.9,
+  "politica_laxa": 0.65,
+  "causas internas (solo economía)": 1.27,
+  "economía real (macro neutra)": 0.42
+ }
+}
